@@ -74,10 +74,46 @@ Choose the method with these rules:
 1. Honor an explicit `squash`, `merge commit`, or `rebase` request when the repository and base
    branch allow it.
 2. Use the repository's only allowed method when exactly one is available.
-3. When several methods are available and the user did not choose one, ask before writing.
+3. When several methods are available and the user did not choose one, ask before writing. First
+   give an evidence-based recommendation when the checked facts support one.
 4. Stop when the requested method is disabled. Do not silently substitute another method.
 5. Let a required merge queue control its merge method. Do not claim that a caller-selected method
    will override queue configuration.
+
+Inspect method evidence in this order: enforced queue or ruleset behavior, documented repository
+policy, enabled methods, the pull request's commit structure, branch lifetime, dependent pull
+requests, and the repository's recent merged history. Treat recent merge history as evidence of
+convention, not authority to choose silently.
+
+Use this recommendation rubric:
+
+- Recommend squash when the pull request is one logical and independently revertible change, its
+  branch is short-lived, and its intermediate commits are fixups or checkpoints without separate
+  value. Confirm that no dependent pull request relies on those commit identities and explain that
+  the base branch will receive one new commit.
+- Recommend a merge commit when the original commits, SHAs, signatures, authorship, or branch
+  topology must remain visible; when commits are independently useful for audit, bisect, or revert;
+  or when the head branch will continue after this merge. Explain the extra merge point. Repeated
+  squash merges from a long-running head can replay old commits and conflicts.
+- Recommend rebase when the repository wants linear history, the commits are already coherent and
+  independently useful, and replacing their SHAs and committer information is acceptable. Explain
+  that GitHub recreates the commits on the base branch and does not retain their commit signature
+  verification.
+- State that the evidence is insufficient when branch lifetime, dependent pull requests, commit
+  meaning, or repository convention remains unknown. Ask focused questions before recommending a
+  method. Describe each allowed method's concrete history result before asking the user to choose.
+
+Before requesting confirmation, send a plain-language recommendation. Name the method, the
+evidence checked, the resulting base-branch history, important tradeoffs, and the exact confirmation
+needed. A useful shape is:
+
+```text
+Recommendation: <method>
+Evidence: <repository policy and pull-request facts checked>
+History result: <what the base branch will contain>
+Tradeoff: <what will be preserved, replaced, or collapsed>
+Confirmation: Shall I <method>-merge pull request <number> at head <full-sha>?
+```
 
 Map a direct CLI merge to exactly one of `--squash`, `--merge`, or `--rebase`. Preserve the
 repository's configured commit-message defaults unless the user supplied a subject or body. Show

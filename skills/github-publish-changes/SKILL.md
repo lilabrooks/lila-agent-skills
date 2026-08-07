@@ -37,8 +37,12 @@ None of these actions permits a pull request, tag, release, deployment, policy b
 destructive cleanup, or any other persistent configuration change unless the user grants that
 authority separately.
 
-Send any request that also creates a pull request to the host's pull-request workflow when
-one exists. End at the requested commit or push boundary when the host has no such workflow.
+Send any request that also creates or updates a pull request to the host's pull-request workflow
+when one exists. After publication and pull-request creation, hand an explicitly requested merge
+to `$github-merge-pull-request` when available. After GitHub verifies the merge,
+hand explicitly requested branch cleanup to `$clean-git-branches` when available. Preserve the
+authority and verification boundary at every handoff. End at the requested commit or push
+boundary when the host has no workflow for the remaining action.
 Require explicit user intent for tags, GitHub Releases, packages, deployments, and hosting.
 
 Use local `git` for repository inspection and Git writes. Prefer an authenticated GitHub

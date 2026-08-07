@@ -25,6 +25,7 @@ canonical documentation.
 | `github-publish-changes` | Commits and pushes intended Git changes while preserving unrelated work. | Includes read-only preflight, exact-tree checks, edge-case references, and a changelog. |
 | `prepare-agent-compatible-repository` | Audits and reconciles repository guidance for Codex and Claude Code. | Uses shared `AGENTS.md` rules, small `CLAUDE.md` adapters, scope checks, and explicit host differences. |
 | `project-goal-interview` | Turns a project idea or vague brief into a concrete, testable goal. | Covers target behavior, realistic examples, success checks, constraints, non-goals, and a first shippable slice. |
+| `repograph` | Routes code-graph questions to the right tool — repoq for committed governance artifacts and doc/config reference edges, CodeGraph for live multi-language exploration. | Assumes both tools are installed and wired. Pick one lane per question. |
 | `verify-repository` | Runs evidence-based repository readiness, QA, coverage, and hygiene audits. | Includes a read-only repository audit script. |
 | `write-repository-readme` | Creates, audits, and revises README files for new or existing repositories. | Checks structure, navigation, length, rendered flow, links, commands, badges, and repository facts. |
 

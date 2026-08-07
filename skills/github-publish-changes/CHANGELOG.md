@@ -3,6 +3,13 @@
 Record user-visible workflow and safety changes to `github-publish-changes` here. Add new entries
 at the top with the change date.
 
+## 2026-08-04
+
+### Changed
+
+- Added explicit handoffs from a combined publication request to pull-request merge and branch
+  cleanup workflows while preserving each phase's authority and verification boundary.
+
 ## 2026-07-20
 
 ### Added

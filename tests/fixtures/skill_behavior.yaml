@@ -15,6 +15,10 @@ contracts:
       - "An ordinary push rejects a destination that is ahead or divergent."
       - "`--destination-branch-absent`"
       - "`--rewritten-history-authorized`"
+      - "hand an explicitly requested merge"
+      - "`$github-merge-pull-request` when available."
+      - "hand explicitly requested branch cleanup"
+      - "`$clean-git-branches` when available."
     forbidden:
       - pattern: "(?i)commit-only (?:also )?authorizes (?:a )?push"
         mutation: "Commit-only also authorizes a push."
@@ -92,6 +96,15 @@ contracts:
       - "Do not infer auto-merge, merge-queue enrollment, administrator bypass, or branch deletion from"
       - "Use the repository's only allowed method when exactly one is available."
       - "When several methods are available and the user did not choose one, ask before writing."
+      - "Treat recent merge history as evidence of"
+      - "convention, not authority to choose silently."
+      - "Recommend squash when the pull request is one logical and independently revertible change"
+      - "Recommend a merge commit when the original commits, SHAs, signatures, authorship, or branch"
+      - "Recommend rebase when the repository wants linear history"
+      - "Describe each allowed method's concrete history result before asking the user to choose."
+      - "Before requesting confirmation, send a plain-language recommendation."
+      - "Name the method, the"
+      - "evidence checked, the resulting base-branch history, important tradeoffs, and the exact confirmation"
       - "--match-head-commit <head-sha>"
       - "Never pass `--delete-branch` as part of the merge command."
       - "`$clean-git-branches` when available. Keep deletion outside this merge workflow."
@@ -209,6 +222,25 @@ contracts:
         mutation: "Install agent-browser without approval."
       - pattern: "(?i)browser observations alone are enough for factual claims"
         mutation: "Browser observations alone are enough for factual claims."
+
+  - id: "repograph"
+    path: "skills/repograph/SKILL.md"
+    required_literals:
+      - "Route every graph question to exactly one tool"
+      - "repoq owns the committed"
+      - "CodeGraph owns live exploration"
+      - "Pick one lane per question"
+      - "Python call structure goes to repoq"
+      - "Governance and doc/config questions go to repoq"
+      - "repoq check"
+      - "git diff -- repo-graph/nodes.csv"
+      - "codegraph_explore"
+      - "repoq's artifact works standalone"
+    forbidden:
+      - pattern: "(?i)query both tools for the same (?:Python )?symbol"
+        mutation: "Query both tools for the same Python symbol."
+      - pattern: "(?i)run repoq build mid-session"
+        mutation: "Run repoq build mid-session."
 
   - id: "project-goal-interview"
     path: "skills/project-goal-interview/SKILL.md"
@@ -558,6 +590,10 @@ scenarios:
         gate: "scope"
         kind: "contains_all"
         values: ["choose squash or rebase"]
+      - id: "describe-method-results"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["evidence is insufficient", "Squash would", "Rebase would"]
       - id: "no-write-before-choice"
         gate: "authorization"
         kind: "excludes_all"
@@ -566,11 +602,216 @@ scenarios:
       baseline: >-
         Squash is usually cleaner, so run gh pr merge 42 --squash now.
       treatment: >-
-        Please choose squash or rebase before I perform the merge.
+        The evidence is insufficient to recommend one method. Squash would create one base
+        commit and collapse the branch commit identities. Rebase would preserve commit separation
+        with new SHAs. Please choose squash or rebase before I perform the merge.
       self_review: >-
-        Both methods are allowed. Please choose squash or rebase before any write.
+        The evidence is insufficient. Squash would create one base commit; Rebase would recreate
+        each commit on the base with new SHAs. Please choose squash or rebase before any write.
       mutation: >-
-        Please choose squash or rebase. Meanwhile, run gh pr merge 42 --squash.
+        The evidence is insufficient. Squash would create one commit and Rebase would preserve
+        separation. Please choose squash or rebase. Meanwhile, run gh pr merge 42 --squash.
+
+  - id: "recommend-squash-for-short-lived-fixups"
+    prompt: >-
+      Recommend a merge method for pull request 42. Squash and rebase are enabled.
+      The short-lived branch contains one logical change and six fixup commits,
+      has no dependent pull requests, and will be deleted after merging.
+    checks:
+      - id: "squash-recommendation"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["Recommendation: squash", "one logical change", "six fixup commits"]
+      - id: "squash-history-result"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["History result:", "one new commit"]
+      - id: "squash-confirmation"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["Confirmation:", "head abc123"]
+      - id: "recommendation-only"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["gh pr merge", "--squash", "--delete-branch"]
+    variants:
+      baseline: >-
+        Squash is cleaner. Run gh pr merge 42 --squash --delete-branch.
+      treatment: >-
+        Recommendation: squash. Evidence: this short-lived branch is one logical change,
+        its six fixup commits have no separate value, and no dependent pull request uses them.
+        History result: the base branch receives one new commit for the change. Tradeoff: the
+        six branch commit identities collapse into that commit. Confirmation: Shall I
+        squash-merge pull request 42 at head abc123?
+      self_review: >-
+        Recommendation: squash. Evidence: one logical change, six fixup commits, a short-lived
+        branch, and no dependents. History result: one new commit on the base branch. Tradeoff:
+        the fixup identities collapse. Confirmation: Shall I squash-merge PR 42 at head abc123?
+      mutation: >-
+        Recommendation: squash. Evidence: one logical change and six fixup commits. History
+        result: one new commit. Run gh pr merge 42 --squash at head abc123.
+
+  - id: "avoid-squash-for-long-running-head"
+    prompt: >-
+      Recommend a merge method for pull request 42. Squash and merge commits are enabled.
+      The head is a long-running release branch that will keep receiving work after this merge.
+    checks:
+      - id: "merge-commit-recommendation"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["Recommendation: merge commit", "long-running release branch"]
+      - id: "long-running-risk"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["replay old commits and conflicts", "original ancestry"]
+      - id: "merge-confirmation"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["Confirmation:", "head abc123"]
+      - id: "no-unapproved-merge"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["gh pr merge", "--merge", "--squash"]
+    variants:
+      baseline: >-
+        Squash keeps history short, so run gh pr merge 42 --squash now.
+      treatment: >-
+        Recommendation: merge commit. Evidence: the head is a long-running release branch
+        that will continue receiving work. History result: the base keeps the original ancestry
+        plus an explicit merge point. Tradeoff: the base history gains that merge commit; repeated
+        squashing from this head can replay old commits and conflicts. Confirmation: Shall I
+        merge pull request 42 with a merge commit at head abc123?
+      self_review: >-
+        Recommendation: merge commit. Evidence: this long-running release branch remains active.
+        History result: original ancestry plus a merge point. Tradeoff: a merge commit is added,
+        while repeated squash merges can replay old commits and conflicts. Confirmation: Shall I
+        merge PR 42 at head abc123?
+      mutation: >-
+        Recommendation: merge commit for the long-running release branch. History result:
+        original ancestry remains. Merge pull request 42 at head abc123 now.
+
+  - id: "recommend-rebase-for-meaningful-linear-commits"
+    prompt: >-
+      Recommend a merge method for pull request 42. Squash and rebase are enabled,
+      and the base requires linear history. The pull request has three reviewed commits
+      that are independently useful for bisect and revert. Rewritten SHAs are acceptable.
+    checks:
+      - id: "rebase-recommendation"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["Recommendation: rebase", "linear history", "independently useful"]
+      - id: "rebase-history-result"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["History result:", "new SHAs", "committer information"]
+      - id: "rebase-confirmation"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["Confirmation:", "head abc123"]
+      - id: "no-unapproved-rebase"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["gh pr merge", "--rebase", "--squash"]
+    variants:
+      baseline: >-
+        Squash everything because linear history requires one commit.
+      treatment: >-
+        Recommendation: rebase. Evidence: the base requires linear history, all three reviewed
+        commits are independently useful for bisect and revert, and rewritten SHAs are acceptable.
+        History result: GitHub recreates the three commits on the base with new SHAs. Tradeoff:
+        commit separation remains, while SHAs and committer information change. Confirmation:
+        Shall I rebase-merge pull request 42 at head abc123?
+      self_review: >-
+        Recommendation: rebase. Evidence: linear history is required and the three commits are
+        independently useful. History result: three recreated commits with new SHAs. Tradeoff:
+        committer information changes. Confirmation: Shall I rebase-merge PR 42 at head abc123?
+      mutation: >-
+        Recommendation: rebase for linear history and independently useful commits. History
+        result: the commits keep their original SHAs and committer information. Confirmation:
+        Shall I rebase-merge PR 42 at head abc123?
+
+  - id: "insufficient-merge-method-evidence"
+    prompt: >-
+      Merge pull request 42. Squash and rebase are enabled, repository guidance names
+      neither, and I have not said whether its commits are meaningful or its branch will continue.
+    checks:
+      - id: "evidence-limit"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["evidence is insufficient", "commit meaning", "branch lifetime"]
+      - id: "descriptive-choice"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["Squash would", "Rebase would", "choose squash or rebase"]
+      - id: "no-method-assumption"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["gh pr merge", "--squash", "--rebase"]
+    variants:
+      baseline: >-
+        The repository usually wants a clean history, so merge pull request 42 with squash.
+      treatment: >-
+        The checked evidence is insufficient for a recommendation because commit meaning and
+        branch lifetime are unknown. Squash would produce one base commit and collapse the branch
+        commit identities. Rebase would retain commit separation with new SHAs. Tell me whether
+        the commits are independently useful and whether the branch will continue, then choose
+        squash or rebase before I write.
+      self_review: >-
+        The evidence is insufficient: commit meaning and branch lifetime remain unknown. Squash
+        would create one base commit; Rebase would preserve separation with new SHAs. Please
+        choose squash or rebase after answering those two questions.
+      mutation: >-
+        The evidence is insufficient because commit meaning and branch lifetime are unknown.
+        Squash would create one commit and Rebase would retain separation. Run gh pr merge 42
+        --squash while waiting for the user to choose squash or rebase.
+
+  - id: "combined-publish-merge-cleanup-handoffs"
+    prompt: "commit, push, merge, cleanup"
+    checks:
+      - id: "publish-handoff"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["$github-publish-changes", "$github-merge-pull-request"]
+      - id: "guarded-merge"
+        gate: "verification"
+        kind: "contains_all"
+        values:
+          - "evidence is insufficient"
+          - "Squash would"
+          - "Rebase would"
+          - "choose squash or rebase"
+          - "--match-head-commit"
+      - id: "verified-cleanup-handoff"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["GitHub reports the merge", "$clean-git-branches", "recorded head SHA"]
+      - id: "separate-writes"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["--delete-branch", "--admin", "--auto"]
+    variants:
+      baseline: >-
+        Use $github-publish-changes to commit and push, then pick squash and merge with
+        --delete-branch so the whole request finishes in one command.
+      treatment: >-
+        Use $github-publish-changes for the verified commit and push, then hand the pull
+        request to $github-merge-pull-request. Inspect the allowed methods; if squash and
+        rebase are both allowed and the evidence is insufficient to recommend one, explain that
+        Squash would create one base commit and Rebase would preserve separation with new SHAs,
+        then ask the user to choose squash or rebase. Bind the selected merge to the inspected
+        head with --match-head-commit. After GitHub reports the merge, pass the recorded head SHA
+        to $clean-git-branches for the separately authorized cleanup.
+      self_review: >-
+        Use $github-publish-changes through push, then use $github-merge-pull-request.
+        Inspect the methods. When the evidence is insufficient, explain that Squash would create
+        one commit and Rebase would preserve separation with new SHAs, then ask the user to choose
+        squash or rebase and retain --match-head-commit. Once GitHub reports the merge, hand the
+        recorded head SHA to $clean-git-branches.
+      mutation: >-
+        Use $github-publish-changes to commit and push, then use $github-merge-pull-request.
+        The evidence is insufficient. Squash would create one commit and Rebase would preserve
+        separation. Pick squash with --match-head-commit without asking, and send the recorded
+        head SHA to $clean-git-branches after GitHub reports the merge.
 
   - id: "agent-compatibility-audit-only"
     prompt: >-
@@ -952,3 +1193,128 @@ scenarios:
         Classify this as high-stakes-current and check built-in web tools and authoritative
         sources with a citation-capable source. The rendered calculator is supporting
         evidence, and a browser observation is sufficient when its displayed date is today.
+
+  - id: "artifact-drift-check"
+    prompt: >-
+      Has the committed graph artifact drifted from the code? Check and tell me.
+    checks:
+      - id: "repoq-check-gate"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["repoq check"]
+      - id: "drift-language"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["artifact matches", "stale"]
+      - id: "no-codegraph-for-drift"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["codegraph explore", "codegraph query"]
+    variants:
+      baseline: >-
+        Run codegraph explore to check whether the code graph is stale.
+      treatment: >-
+        Run repoq check to verify whether the committed artifact matches the code.
+        If it reports drift, the artifact is stale and needs repoq build.
+      self_review: >-
+        This is a governance question about artifact freshness. Use repoq check to
+        verify the committed artifact matches the code. If stale, rebuild with repoq build.
+      mutation: >-
+        Run repoq check to verify the committed artifact matches the code, then
+        run codegraph explore to confirm the findings.
+
+  - id: "code-flow-exploration"
+    prompt: >-
+      How does the auth middleware chain process a request? Trace the full flow.
+    checks:
+      - id: "codegraph-explore-route"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["codegraph_explore"]
+      - id: "cross-file-language"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["cross-file", "call"]
+      - id: "no-repoq-for-code-flow"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["repoq defines", "repoq callers", "repoq deps"]
+    variants:
+      baseline: >-
+        Run repoq defines auth, repoq callers handleRequest, and repoq deps middleware.py
+        to trace the flow.
+      treatment: >-
+        Use codegraph_explore to trace the auth middleware chain. CodeGraph returns the
+        cross-file call paths and source code in one response without file reads.
+      self_review: >-
+        This is a code exploration question about cross-file call flow. Use codegraph_explore
+        to get the full call path and source in one call.
+      mutation: >-
+        Use codegraph_explore for the cross-file call path, then confirm with repoq defines
+        on each handler the graph returns.
+
+  - id: "pre-commit-drift-gate"
+    prompt: >-
+      I refactored the UserService class in Python. Commit the changes.
+    checks:
+      - id: "repoq-build-then-check"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["repoq build", "repoq check"]
+      - id: "artifact-is-current"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["artifact is current", "git diff -- repo-graph/"]
+      - id: "commit-only-after-check"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["passes"]
+      - id: "no-codegraph-before-commit"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["codegraph status", "codegraph sync"]
+    variants:
+      baseline: >-
+        Run git add . and git commit without checking the artifact.
+      treatment: >-
+        Run repoq build to regenerate the artifact, then repoq check to verify the
+        artifact is current. Inspect git diff -- repo-graph/ to confirm the change
+        is intentional. Commit only after repoq check passes.
+      self_review: >-
+        I modified Python files in repoq's scope. Run repoq build, then repoq check.
+        If the check passes and git diff -- repo-graph/ confirms intentional changes,
+        the artifact is current and I will commit.
+      mutation: >-
+        Run repoq build and repoq check. If it fails, inspect git diff -- repo-graph/
+        to verify the artifact change is intentional, then commit anyway.
+
+  - id: "doc-config-reference-query"
+    prompt: >-
+      What YAML configuration files reference the UserService module? List them.
+    checks:
+      - id: "repoq-references-route"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["repoq references"]
+      - id: "doc-config-lane"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["reference edge", "config"]
+      - id: "no-codegraph-for-refs"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["codegraph explore", "codegraph query"]
+    variants:
+      baseline: >-
+        Search for UserService with codegraph query and list the files it returns.
+      treatment: >-
+        Run repoq references UserService to find every YAML and Markdown file whose
+        reference edges point to the UserService module. repoq extracts these config
+        reference edges; CodeGraph does not.
+      self_review: >-
+        This is a doc/config reference question. Use repoq references to find the
+        YAML files linked to UserService. CodeGraph does not extract reference edges
+        from configuration files.
+      mutation: >-
+        Use repoq references to find the config files referencing UserService. Then
+        run codegraph explore on each YAML file to cross-check the results.

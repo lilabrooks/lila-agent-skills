@@ -1,0 +1,4 @@
+interface:
+  display_name: "RepoGraph Router"
+  short_description: "Route code-graph questions to the right tool"
+  default_prompt: "Use $repograph to route code-graph questions — repoq for governance and doc/config edges, CodeGraph for live exploration and multi-language coverage."
