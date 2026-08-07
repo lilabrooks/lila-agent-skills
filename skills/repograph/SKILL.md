@@ -20,6 +20,8 @@ coverage. Pick one lane per question.
 | "What's the transitive dependency tree?" | repoq | `repoq deps <file>` |
 | "Who calls this symbol?" | repoq | `repoq callers <name>` (cross-file and static `mod.Class.method` chains; use qualified names for methods) |
 | "What configs/docs reference this module?" | repoq | `repoq references <file>` or read `repo-graph/edges.csv` |
+| "Who owns this file/symbol?" | repoq | `repoq governs <file>` (returns the service that governs it) |
+| "Which services satisfy a policy?" | repoq | `repoq amends <policy>` (returns the service that amends it) |
 | "Show me every structurally-similar pattern" | repoq | `repoq live "<pattern>"` (ast-grep, same file set as `build`) |
 | "How does the auth flow work?" | CodeGraph | MCP `codegraph_explore` |
 | "Instance chains, dynamic dispatch, multi-language" | CodeGraph | MCP `codegraph_callers` |
@@ -34,7 +36,9 @@ coverage. Pick one lane per question.
    Markdown/YAML/JSON documents that produce reference edges): run
    `repoq build`, then `repoq check`. Only commit after `repoq check`
    passes. If it fails, inspect `git diff -- repo-graph/` to verify the
-   artifact change is intentional.
+   artifact change is intentional. After modifying the `governance` block in
+   `repoq.yaml` (adding a policy or changing the team label), run `repoq
+   build`, then `repoq check` — the implicit service and its edges change.
 2. After modifying files that CodeGraph indexes but repoq doesn't cover
    (HCL, JS/TS, Go, Rust, etc.): run `codegraph status`. If `Pending sync`
    names changed files, run `codegraph sync` or wait for the next auto-sync.
