@@ -23,9 +23,9 @@ canonical documentation.
 | `clispecforge-scaffold` | Turns a settled Markdown CLI specification into a small greenfield Python CLI through a checked preview and an explicit apply. | Uses the separate CliSpecForge command for parsing, path validation, preview, and writes; needs version 0.7.0 or newer. |
 | `github-merge-pull-request` | Inspects and merges an exact GitHub pull-request candidate. | Covers merge, squash, and rebase methods; head-SHA guards; queues; bypasses; and separate cleanup authority. |
 | `github-publish-changes` | Commits and pushes intended Git changes while preserving unrelated work. | Includes read-only preflight, exact-tree checks, edge-case references, and a changelog. |
+| `github-stacked-pull-requests` | Plans, creates, restacks, and lands chains of dependent pull requests where each branch targets the previous one. | Computes bases explicitly, restacks with `git rebase --onto`, and binds force-pushes to branch-qualified leases; hands merges and cleanup to the separate skills. |
 | `prepare-agent-compatible-repository` | Audits and reconciles repository guidance for Codex and Claude Code. | Uses shared `AGENTS.md` rules, small `CLAUDE.md` adapters, scope checks, and explicit host differences. |
 | `project-goal-interview` | Turns a project idea or vague brief into a concrete, testable goal. | Covers target behavior, realistic examples, success checks, constraints, non-goals, and a first shippable slice. |
-| `repograph` | Routes code-graph questions to the right tool — repoq for committed governance artifacts and doc/config reference edges, CodeGraph for live multi-language exploration. | Assumes both tools are installed and wired. Pick one lane per question. |
 | `verify-repository` | Runs evidence-based repository readiness, QA, coverage, and hygiene audits. | Includes a read-only repository audit script. |
 | `write-repository-readme` | Creates, audits, and revises README files for new or existing repositories. | Checks structure, navigation, length, rendered flow, links, commands, badges, and repository facts. |
 

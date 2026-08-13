@@ -18,6 +18,7 @@ NUMBER_WORDS = {
     9: "Nine",
     10: "Ten",
     11: "Eleven",
+    12: "Twelve",
 }
 STATED_COUNT = re.compile(
     r"(?P<count>\d+|[A-Z][a-z]+)\s+"

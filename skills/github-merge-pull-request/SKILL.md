@@ -146,7 +146,8 @@ Never pass `--delete-branch` as part of the merge command. Finish and verify the
 
 When branch deletion was separately requested, hand the exact recorded head SHA to
 `$clean-git-branches` when available. Keep deletion outside this merge workflow. Protect default and
-protected branches, forks outside the user's authority, branches used by open pull requests,
+protected branches, forks outside the user's authority, branches used by open pull requests as
+either head or base, branches whose deletion would close a dependent pull request,
 branches checked out in any worktree, and branches whose tips changed. Keep the branch when safety
 cannot be proved, and report why. Treat merge success followed by cleanup failure as a partial
 result.
