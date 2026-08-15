@@ -24,6 +24,7 @@ canonical documentation.
 | `github-merge-pull-request` | Inspects and merges an exact GitHub pull-request candidate. | Covers merge, squash, and rebase methods; head-SHA guards; queues; bypasses; and separate cleanup authority. |
 | `github-publish-changes` | Commits and pushes intended Git changes while preserving unrelated work. | Includes read-only preflight, exact-tree checks, edge-case references, and a changelog. |
 | `github-stacked-pull-requests` | Plans, creates, restacks, and lands chains of dependent pull requests where each branch targets the previous one. | Computes bases explicitly, restacks with `git rebase --onto`, and binds force-pushes to branch-qualified leases; hands merges and cleanup to the separate skills. |
+| `manage-mvp-contract` | Defines and audits the first runnable product threshold and its completion proof. | Keeps the goal, MVP contract, backlog phases, and implementation slices separate; includes a deterministic structural validator. |
 | `prepare-agent-compatible-repository` | Audits and reconciles repository guidance for Codex and Claude Code. | Uses shared `AGENTS.md` rules, small `CLAUDE.md` adapters, scope checks, and explicit host differences. |
 | `project-goal-interview` | Turns a project idea or vague brief into a concrete, testable goal. | Covers target behavior, realistic examples, success checks, constraints, non-goals, and a first shippable slice. |
 | `verify-repository` | Runs evidence-based repository readiness, QA, coverage, and hygiene audits. | Includes a read-only repository audit script. |
@@ -51,6 +52,11 @@ shared package shape. Invoke them with `$project-goal-interview` and
 `$architecture-decision-interview` in Codex, or `/project-goal-interview` and
 `/architecture-decision-interview` in Claude Code. Their workflows live entirely
 in `SKILL.md`; optional `agents/openai.yaml` files change Codex presentation only.
+
+`manage-mvp-contract` also uses the shared package shape. Invoke it as
+`$manage-mvp-contract` in Codex or `/manage-mvp-contract` in Claude Code. Its
+standard-library validator checks the repository contract's deterministic
+structure without claiming to verify product behavior or owner authority.
 
 This repository keeps shared agent instructions in [AGENTS.md](AGENTS.md). The
 root [CLAUDE.md](CLAUDE.md) imports those instructions for Claude Code.

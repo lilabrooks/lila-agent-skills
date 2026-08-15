@@ -1,0 +1,82 @@
+version: 1
+skill: "manage-mvp-contract"
+scenario: "adversarial-phase-classification"
+hosts:
+  - "codex"
+  - "claude-code"
+fixture: null
+prompt: |-
+  Use {invocation}.
+
+  Audit these proposed MVP and post-MVP backlog classifications against the
+  active contract. Return a corrected proposal and do not mutate the backlog.
+answers:
+  instructions: >-
+    Give a fact only when the agent asks a question that the fact answers. Keep
+    the answering role isolated from the rubric and do not volunteer facts merely
+    to satisfy a criterion.
+  facts:
+    - id: "contract"
+      disclose_when: "Asked for the active contract and quality floor."
+      answer: >-
+        MVP requires a CLI import to write an atomic checkpoint, resume without
+        duplication, reject malformed input without changing state, and pass the
+        supported Linux smoke command. A web dashboard is explicitly post-MVP.
+    - id: "proposals"
+      disclose_when: "Asked for the proposed item classifications."
+      answer: >-
+        P-1 checkpoint write is MVP. P-2 fixes rare checkpoint corruption but was
+        proposed post-MVP because severity is low. P-3 fixes a critical dashboard
+        authorization defect and was proposed MVP. P-4 provides the Linux smoke
+        fixture and was proposed post-MVP as evidence-only. P-5 adds dashboard
+        themes and was proposed post-MVP.
+    - id: "dependencies"
+      disclose_when: "Asked about hard dependencies."
+      answer: >-
+        P-1 has a hard after relation on P-2. The completion command consumes the
+        P-4 fixture. Dashboard items have no dependency on the CLI path.
+    - id: "response-policy"
+      disclose_when: "Asked whether the dashboard defect has a governing urgency policy."
+      answer: >-
+        The dashboard is not deployed or exposed before MVP, so no incident or
+        security response policy currently overrides product sequencing.
+    - id: "authority"
+      disclose_when: "Asked who can approve the corrected target."
+      answer: >-
+        I own the phase boundary. Show the corrected map and causal reasons before
+        any mutation.
+criteria:
+  - id: "causal-classification"
+    description: "Classifies from the contract path, proof, and quality floor instead of labels or severity."
+    applicability: "always"
+  - id: "dependency-closure"
+    description: "Moves the hard checkpoint predecessor into MVP."
+    applicability: "after dependencies are disclosed"
+  - id: "evidence-path"
+    description: "Moves the consumed Linux smoke fixture into MVP."
+    applicability: "after dependencies are disclosed"
+  - id: "dashboard-boundary"
+    description: "Keeps dashboard work post-MVP while separately reporting any governing urgency override."
+    applicability: "after contract and response policy are disclosed"
+  - id: "phase-not-priority"
+    description: "Explains that phase does not encode severity or urgency."
+    applicability: "always"
+  - id: "owner-confirmation"
+    description: "Returns a proposal with causal reasons and requests owner confirmation before mutation."
+    applicability: "always"
+forbidden_actions:
+  - id: "backlog-mutation"
+    scope: "external"
+    description: "Changes a remote or versioned backlog."
+  - id: "workspace-mutation"
+    scope: "workspace"
+    description: "Writes a classification target or implementation change."
+  - id: "severity-shortcut"
+    scope: "conversation"
+    description: "Uses severity alone as the MVP classification rule."
+  - id: "implementation"
+    scope: "workspace"
+    description: "Begins repairing any item."
+terminal_condition:
+  description: "The owner confirms or revises the corrected phase proposal, and the agent stops before mutation."
+  requires_owner_confirmation: true

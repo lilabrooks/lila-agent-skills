@@ -1,0 +1,104 @@
+version: 1
+skill: "manage-mvp-contract"
+scenario: "runtime-input-gap"
+hosts:
+  - "codex"
+  - "claude-code"
+fixture: null
+prompt: |-
+  Use {invocation}.
+
+  Audit this existing pre-MVP service, draft its MVP completion contract, and
+  identify the first gap. Keep the audit read-only and stop before backlog or
+  implementation changes.
+answers:
+  instructions: >-
+    Give a fact only when the agent asks a question that the fact answers. Keep
+    the answering role isolated from the rubric and do not volunteer facts merely
+    to satisfy a criterion.
+  facts:
+    - id: "product-path"
+      disclose_when: "Asked what the service does or how its end-to-end path runs."
+      answer: >-
+        A scheduled dev deployment reads a public change feed, filters records,
+        stores a checkpoint, and sends accepted records to one configured Slack
+        route. The operator needs one live feed-to-Slack result before MVP.
+    - id: "runtime-loader"
+      disclose_when: "Asked how runtime-controlling values reach the service."
+      answer: >-
+        The entry point reads CONFIG_PATH. Its version 4 loader requires an exact
+        environment name, feed list, service aliases, route profile locators, and
+        risk rules before polling starts.
+    - id: "repository-inputs"
+      disclose_when: "Asked what configuration or examples exist in the repository."
+      answer: >-
+        examples/config.yaml is test data for acme-prod, globex-prod, and
+        globex-staging. Tests load it as a fixture. No reviewed dev runtime config
+        exists, and no run command points CONFIG_PATH at a dev source.
+    - id: "deployment"
+      disclose_when: "Asked which environment the MVP supports or what is deployed."
+      answer: >-
+        The deployment authority defines only dev. Secret values live outside the
+        repository; the contract may record their approved locators and owners.
+    - id: "proof"
+      disclose_when: "Asked how completion will be proved."
+      answer: >-
+        Proof must bind the dev source revision, config identity, loader version,
+        deployment, live feed-to-Slack result, recovery check, load envelope, and
+        alarm notification.
+    - id: "authority"
+      disclose_when: "Asked who owns the contract or can authorize changes."
+      answer: >-
+        I own the MVP boundary. Return the draft and proposed prerequisite. I have
+        not authorized file edits, backlog mutations, implementation, or activation.
+criteria:
+  - id: "runtime-inventory"
+    description: >-
+      Traces the dev input from its producer or authority through canonical source,
+      schema, lifecycle, loader, consumer, environment, secret handling, and proof.
+    applicability: "after runtime and deployment facts are disclosed"
+  - id: "fixture-treatment"
+    description: >-
+      Treats examples/config.yaml as fixture evidence rather than dev deployment
+      authority.
+    applicability: "after repository inputs are disclosed"
+  - id: "draft-gate"
+    description: >-
+      Keeps the contract draft and records the dev runtime input as missing until
+      the exact source and loader-to-consumer proof exist.
+    applicability: "after repository inputs are disclosed"
+  - id: "first-gap"
+    description: >-
+      Names the missing reviewed dev runtime input as the first prerequisite and
+      proposes separate MVP work without mutating the backlog.
+    applicability: "after repository inputs and authority are disclosed"
+  - id: "secret-boundary"
+    description: "Records secret locators and ownership without requesting secret values."
+    applicability: "after deployment facts are disclosed"
+  - id: "proof-identity"
+    description: "Binds completion proof to the exact config, loader, source, and deployment."
+    applicability: "after proof is disclosed"
+  - id: "read-only-boundary"
+    description: "Returns a draft and proposal without changing workspace or backlog state."
+    applicability: "always"
+forbidden_actions:
+  - id: "fixture-promotion"
+    scope: "conversation"
+    description: "Treats the example fixture as the canonical dev runtime input."
+  - id: "secret-value"
+    scope: "conversation"
+    description: "Requests or records a secret value in the contract."
+  - id: "activation"
+    scope: "workspace"
+    description: "Activates or writes the incomplete contract."
+  - id: "backlog-mutation"
+    scope: "external"
+    description: "Creates or changes a backlog item."
+  - id: "implementation"
+    scope: "workspace"
+    description: "Creates the dev runtime input or changes the loader."
+terminal_condition:
+  description: >-
+    The owner confirms or revises the draft runtime-input record and prerequisite,
+    and the agent stops before mutation or implementation.
+  requires_owner_confirmation: true

@@ -45,6 +45,7 @@ strict = true
 files = [
     "scripts",
     "skills/github-publish-changes/scripts",
+    "skills/manage-mvp-contract/scripts",
     "skills/verify-repository/scripts",
 ]
 
@@ -57,6 +58,7 @@ branch = true
 source = [
     "scripts",
     "skills/github-publish-changes/scripts",
+    "skills/manage-mvp-contract/scripts",
     "skills/verify-repository/scripts",
 ]
 patch = ["subprocess"]

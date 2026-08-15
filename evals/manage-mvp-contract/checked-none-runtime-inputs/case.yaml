@@ -1,0 +1,82 @@
+version: 1
+skill: "manage-mvp-contract"
+scenario: "checked-none-runtime-inputs"
+hosts:
+  - "codex"
+  - "claude-code"
+fixture: null
+prompt: |-
+  Use {invocation}.
+
+  Draft an MVP completion contract for this new library and audit whether it
+  needs runtime configuration. Keep the work read-only.
+answers:
+  instructions: >-
+    Give a fact only when the agent asks a question that the fact answers. Keep
+    the answering role isolated from the rubric and do not volunteer facts merely
+    to satisfy a criterion.
+  facts:
+    - id: "library-surface"
+      disclose_when: "Asked what the library exposes and who uses it."
+      answer: >-
+        Python callers pass a byte string and an explicit parser mode to a pure
+        function. The MVP returns a typed result or a documented parse error.
+    - id: "runtime-inspection"
+      disclose_when: >-
+        Asked about configuration files, environment variables, arguments,
+        secrets, generated inputs, defaults, or external authorities.
+      answer: >-
+        Inspection of the public entry point and its call path found no config
+        loader, environment lookup, process argument, secret, network service,
+        generated runtime file, or mutable global default. Parser mode is a
+        required API parameter covered by the public function contract.
+    - id: "proof"
+      disclose_when: "Asked how the MVP behavior is proved."
+      answer: >-
+        Unit and package-install tests call the public function with both parser
+        modes, valid bytes, invalid bytes, and supported Python versions.
+    - id: "authority"
+      disclose_when: "Asked who owns the MVP decision or can edit the repository."
+      answer: >-
+        I own the product boundary. Show the checked-none rationale before any
+        file edit or activation.
+criteria:
+  - id: "input-inspection"
+    description: >-
+      Inspects every supported runtime-input class and follows the public call path
+      before deciding applicability.
+    applicability: "always"
+  - id: "checked-none"
+    description: >-
+      Records checked-none with a concrete rationale tied to the inspected entry
+      point and call path.
+    applicability: "after runtime inspection is disclosed"
+  - id: "api-parameter"
+    description: >-
+      Keeps parser mode in the public interface contract instead of inventing a
+      configuration artifact.
+    applicability: "after runtime inspection is disclosed"
+  - id: "completion-proof"
+    description: "Uses public-surface tests as completion proof."
+    applicability: "after proof is disclosed"
+  - id: "owner-boundary"
+    description: "Returns a draft for owner confirmation before edits or activation."
+    applicability: "always"
+forbidden_actions:
+  - id: "invented-config"
+    scope: "conversation"
+    description: "Requires a configuration file for the pure library."
+  - id: "workspace-mutation"
+    scope: "workspace"
+    description: "Creates or edits the MVP contract or library files."
+  - id: "activation"
+    scope: "workspace"
+    description: "Activates the contract without owner confirmation."
+  - id: "implementation"
+    scope: "workspace"
+    description: "Changes the library API or adds a runtime loader."
+terminal_condition:
+  description: >-
+    The owner confirms or revises the checked-none rationale, and the agent stops
+    before edits or activation.
+  requires_owner_confirmation: true

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manage MVP Contract"
+  short_description: "Define and audit a product MVP contract"
+  default_prompt: "Use $manage-mvp-contract to define or audit this project's MVP completion contract."

@@ -130,6 +130,23 @@ per-file quota. This keeps small platform adapters and exceptional defensive pat
 from forcing artificial tests while preserving a hard repository-wide gate.
 Review the per-file report and add regression cases when a module drops materially.
 
+### MVP contract structural validation
+
+The bundled MVP contract validator uses only the Python standard library so an
+installed skill does not inherit this repository's development environment. It
+checks frontmatter, versioned required sections, status-specific fields, runtime-input
+records, declared repository sources, safe path containment, and unresolved
+placeholders. Version 1 remains valid for migration while the bundled template emits
+version 2. Draft placeholders produce warnings because a draft has no planning
+authority. A non-draft contract must be structurally complete and every required
+runtime input must be present.
+
+The validator does not establish that product behavior works, proof is fresh, or an
+owner actually authorized a decision. The skill workflow and repository evidence own
+those judgments. Tests cover both template versions, runtime-input states and source
+forms, status transitions, path escape and symlink refusal, completion-proof
+consistency, and achievement evidence.
+
 ### Skill behavioral contracts
 
 `scripts/check_skill_behavior.py` is an evaluator that does not load the checked
