@@ -1,0 +1,4 @@
+interface:
+  display_name: "First-use testing"
+  short_description: "Test real tasks with contrasting simulated users"
+  default_prompt: "Use $first-use-test to run independent simulated user sessions on this project, cover contrasting personas and realistic scenarios, and report verified results and gaps without changing the product."

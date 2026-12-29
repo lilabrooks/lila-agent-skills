@@ -21,6 +21,7 @@ canonical documentation.
 | `architecture-decision-interview` | Works through a consequential architecture choice and records the result as an ADR. | Checks repository evidence, credible alternatives, consequences, reversibility, and the authority boundary between a proposed decision and implementation. |
 | `clean-git-branches` | Audits and safely cleans local and remote Git branches while checking that default-branch refs stay synchronized. | Handles squash-merged branches, pruning, exact-SHA checks, and verified deletion. |
 | `clispecforge-scaffold` | Turns a settled Markdown CLI specification into a small greenfield Python CLI through a checked preview and an explicit apply. | Uses the separate CliSpecForge command for parsing, path validation, preview, and writes; needs version 0.7.0 or newer. |
+| `first-use-test` | Plans or runs first-use tests on real interfaces with contrasting simulated users. | Checks what each person believed against saved results and what the next person received. |
 | `github-merge-pull-request` | Inspects and merges an exact GitHub pull-request candidate. | Covers merge, squash, and rebase methods; head-SHA guards; queues; bypasses; and separate cleanup authority. |
 | `github-publish-changes` | Commits and pushes intended Git changes while preserving unrelated work. | Includes read-only preflight, exact-tree checks, edge-case references, and a changelog. |
 | `github-stacked-pull-requests` | Plans, creates, restacks, and lands chains of dependent pull requests where each branch targets the previous one. | Computes bases explicitly, restacks with `git rebase --onto`, and binds force-pushes to branch-qualified leases; hands merges and cleanup to the separate skills. |
@@ -57,6 +58,13 @@ in `SKILL.md`; optional `agents/openai.yaml` files change Codex presentation onl
 `$manage-mvp-contract` in Codex or `/manage-mvp-contract` in Claude Code. Its
 standard-library validator checks the repository contract's deterministic
 structure without claiming to verify product behavior or owner authority.
+
+Invoke `$first-use-test` in Codex or `/first-use-test` in Claude Code. Keep the
+[design](skills/first-use-test/references/design.md),
+[session](skills/first-use-test/references/sessions.md), and
+[workflow](skills/first-use-test/references/workflows.md) guides with the skill.
+Independent sessions require permission and a host that can isolate participants.
+A facilitator playing several roles counts as one walkthrough.
 
 This repository keeps shared agent instructions in [AGENTS.md](AGENTS.md). The
 root [CLAUDE.md](CLAUDE.md) imports those instructions for Claude Code.
