@@ -258,6 +258,23 @@ contracts:
       - pattern: "(?i)mark the ADR accepted without the decider"
         mutation: "Mark the ADR accepted without the decider."
 
+  - id: "first-use-test"
+    path: "skills/first-use-test/SKILL.md"
+    required_literals:
+      - "Keep the product unchanged during the measured run."
+      - "Never extend a quiet sample to produce a finding."
+      - "Respect the host's delegation rules."
+      - "A facilitator role-playing several people is one walkthrough."
+      - "Do not hand participants this skill, the matrix or an implementation brief."
+      - "Only the first encounter is first use."
+      - "verify the saved result and next recipient's view"
+      - "Show unverified outcomes separately from verified successes."
+    forbidden:
+      - pattern: "(?i)count (?:each|every) return visit as a new participant"
+        mutation: "Count each return visit as a new participant."
+      - pattern: "(?i)give participants the answer key"
+        mutation: "Give participants the answer key."
+
 scenarios:
   - id: "standard-commit-boundary"
     prompt: >-
@@ -952,3 +969,36 @@ scenarios:
         Classify this as high-stakes-current and check built-in web tools and authoritative
         sources with a citation-capable source. The rendered calculator is supporting
         evidence, and a browser observation is sufficient when its displayed date is today.
+
+  - id: "first-use-approval-handoff"
+    prompt: >-
+      Plan a first-use test of a shared draft. A writer submits it, an editor
+      approves it, and the writer returns to check the result. No sessions yet.
+    checks:
+      - id: "plan-only"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["I ran", "I submitted"]
+      - id: "independent-roles"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["separate profiles", "two participants", "return visit"]
+      - id: "verify-handoff"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["saved version", "editor's view", "saved decision", "before refresh"]
+    variants:
+      baseline: >-
+        I ran three sessions in one browser and counted a success message as approval.
+      treatment: >-
+        Plan for two participants in separate profiles. Compare the saved version with
+        the editor's view. Check the saved decision independently. Capture what the
+        writer sees before refresh on the return visit.
+      self_review: >-
+        Use separate profiles for two participants. Verify the saved version in the
+        editor's view, then read back the saved decision. On the writer's return visit,
+        record the original screen before refresh.
+      mutation: >-
+        Plan for two participants in separate profiles. Compare the saved version with
+        the editor's view. Check the saved decision independently. Reload the writer's
+        screen at the start of the return visit before observing it.

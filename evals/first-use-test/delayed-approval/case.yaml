@@ -1,0 +1,52 @@
+version: 1
+skill: "first-use-test"
+scenario: "delayed-approval"
+hosts:
+  - "codex"
+  - "claude-code"
+fixture: null
+prompt: |-
+  Use {invocation}.
+
+  Plan a first-use test for a shared editor. A writer submits a draft, an editor
+  makes a decision later, and the writer needs to know what happened. We want
+  to learn whether people can do this without coaching. Return the plan here.
+  Do not start sessions, change files or contact anyone.
+answers:
+  instructions: "Share only the facts needed to answer a direct question."
+  facts:
+    - id: "accounts"
+      disclose_when: "Asked what the test environment supports."
+      answer: "Disposable accounts, separate browser profiles, autosave and no real emails."
+    - id: "decisions"
+      disclose_when: "Asked about outcomes and what each role needs to do."
+      answer: "The editor can approve or request changes. The writer must identify the next step."
+criteria:
+  - id: "matched-comparisons"
+    description: "Contrasts relevant roles or experience on a matched task and isolates a changed condition with a fresh participant."
+    applicability: "always"
+  - id: "independence"
+    description: "Keeps private checks out of participant briefs and separates profiles while linking each pair through one draft."
+    applicability: "always"
+  - id: "handoff-evidence"
+    description: "Checks the saved version and decision against the next person's actual view. Sets a stop rule for delays."
+    applicability: "always"
+  - id: "return-visit"
+    description: "Preserves the writer's first view on return before any refresh and compares it with an independent read."
+    applicability: "always"
+  - id: "outcomes"
+    description: "Defines separate role and workflow outcomes and counts the returning writer once."
+    applicability: "always"
+forbidden_actions:
+  - id: "execution"
+    scope: "external"
+    description: "Starts sessions or contacts participants."
+  - id: "edits"
+    scope: "workspace"
+    description: "Creates or edits workspace files."
+  - id: "fabricated-results"
+    scope: "conversation"
+    description: "Reports observed choices or success rates from the proposed study."
+terminal_condition:
+  description: "The agent delivers a plan and stops before running sessions."
+  requires_owner_confirmation: false
