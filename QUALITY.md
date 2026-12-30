@@ -211,26 +211,14 @@ validates the CFF schema itself when the file is pushed.
 
 ### External command dependencies
 
-A skill may require a command this repository does not ship, as
-`agent-browser-research-triage` requires `agent-browser` and
-`clispecforge-scaffold` requires CliSpecForge 0.7.0 or newer. Such a skill must
-check for the command, state the minimum version when its workflow depends on
-one, and report the documented install step instead of installing anything
-itself. Silent installation would change a user's machine as a side effect of a
-workflow they asked for something else from, and it is not something a skill's
-own instructions can make safe.
+Some skills rely on commands this repository does not ship. For example,
+`agent-browser-research-triage` requires `agent-browser`. Each such skill must
+check for the command and state any minimum version it requires. If the command
+is missing, the skill must show the documented installation step. It must never
+install the command itself.
 
-The repository does not test against those external commands in CI. Their
-version requirements are documented claims, and the behavioral fixture checks
-that the instruction to verify them is present, not that a given machine
-satisfies them.
-
-`clispecforge-scaffold` reports an install from CliSpecForge's `main` branch.
-This moving source deliberately selects the newest commit when installation or
-upgrade runs. CliSpecForge derives post-release versions from Git tags and
-commit distance so the installed command identifies the source revision. The
-skill still requires separate authorization before changing the user's
-installation and checks the installed version before using it.
+The behavioral checks confirm that required instructions are present. CI does
+not run the external commands or check which versions a user has installed.
 
 ### Credential and privacy checks
 
