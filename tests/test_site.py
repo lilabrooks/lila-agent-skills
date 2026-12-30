@@ -5,6 +5,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE_ROOT = ROOT / "docs"
 SITE_INDEX = SITE_ROOT / "index.html"
@@ -20,8 +22,8 @@ NUMBER_WORDS = {
     11: "Eleven",
 }
 STATED_COUNT = re.compile(
-    r"(?P<count>\d+|[A-Z][a-z]+)\s+"
-    r"(?:reusable\s+(?:Agent\s+Skills|workflows)|skills\s+for\s+repository)"
+    rf"\b(\d+|{'|'.join(NUMBER_WORDS.values())})\s+(?:agent\s+)?skills\b",
+    re.IGNORECASE,
 )
 
 
@@ -33,18 +35,36 @@ def skill_names() -> list[str]:
     )
 
 
-class AssetParser(HTMLParser):
+class CatalogParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.local_assets: set[str] = set()
+        self.descriptions: dict[str, str] = {}
+        self.text: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
+        if tag == "meta":
+            name = attributes.get("name") or attributes.get("property")
+            if name in ("description", "og:description"):
+                self.descriptions[name] = attributes.get("content") or ""
         value = attributes.get("href") if tag in {"a", "link"} else None
         if tag == "script":
             value = attributes.get("src")
         if value and value.startswith("./"):
             self.local_assets.add(value)
+
+    def handle_data(self, data: str) -> None:
+        if self.lasttag not in {"title", "script", "style"}:
+            self.text.append(data)
+
+
+@pytest.fixture
+def catalog() -> CatalogParser:
+    parser = CatalogParser()
+    parser.feed(SITE_INDEX.read_text(encoding="utf-8"))
+    parser.close()
+    return parser
 
 
 def test_catalog_links_every_skill_package_once() -> None:
@@ -57,28 +77,27 @@ def test_catalog_links_every_skill_package_once() -> None:
         assert html.count(source_url) == 1
 
 
-def test_every_stated_skill_count_matches_the_inventory() -> None:
-    html = SITE_INDEX.read_text(encoding="utf-8")
+@pytest.mark.parametrize("source", ["page", "description", "og:description"])
+def test_every_stated_skill_count_matches_the_inventory(
+    catalog: CatalogParser, source: str
+) -> None:
+    text = " ".join(catalog.text) if source == "page" else catalog.descriptions[source]
     total = len(skill_names())
     word = NUMBER_WORDS.get(total)
     assert word is not None, (
         f"the site spells counts as words; add {total} to NUMBER_WORDS "
         "or switch the site copy to numerals"
     )
-    expected = {str(total), word}
+    expected = {str(total), word.casefold()}
 
-    stated = [match.group("count") for match in STATED_COUNT.finditer(html)]
-    assert stated, "the site states no skill count"
-    stale = sorted(set(stated) - expected)
-    assert not stale, f"stale skill counts in docs/index.html: {stale}"
+    stated = {count.casefold() for count in STATED_COUNT.findall(text)}
+    assert stated, f"no skill count in {source}"
+    assert stated <= expected, f"stale skill counts in {source}: {stated - expected}"
 
 
-def test_catalog_local_assets_exist() -> None:
-    parser = AssetParser()
-    parser.feed(SITE_INDEX.read_text(encoding="utf-8"))
-
-    assert parser.local_assets
-    for asset in parser.local_assets:
+def test_catalog_local_assets_exist(catalog: CatalogParser) -> None:
+    assert catalog.local_assets
+    for asset in catalog.local_assets:
         path = urlsplit(asset).path
         target = SITE_ROOT / ("index.html" if path == "./" else path.removeprefix("./"))
         assert target.is_file(), f"missing local site asset: {asset}"
