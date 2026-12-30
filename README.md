@@ -20,7 +20,6 @@ canonical documentation.
 | `agent-browser-research-triage` | Decides when public-web research warrants `agent-browser` for rendered interaction, page triage, or visual evidence. | Uses isolated, read-only sessions with a bundled deny-by-default policy and keeps final factual sourcing on citation-capable tools. |
 | `architecture-decision-interview` | Works through a consequential architecture choice and records the result as an ADR. | Checks repository evidence, credible alternatives, consequences, reversibility, and the authority boundary between a proposed decision and implementation. |
 | `clean-git-branches` | Audits and safely cleans local and remote Git branches while checking that default-branch refs stay synchronized. | Handles squash-merged branches, pruning, exact-SHA checks, and verified deletion. |
-| `clispecforge-scaffold` | Turns a settled Markdown CLI specification into a small greenfield Python CLI through a checked preview and an explicit apply. | Uses the separate CliSpecForge command for parsing, path validation, preview, and writes; needs version 0.7.0 or newer. |
 | `first-use-test` | Plans or runs first-use tests on real interfaces with contrasting simulated users. | Checks what each person believed against saved results and what the next person received. |
 | `github-merge-pull-request` | Inspects and merges an exact GitHub pull-request candidate. | Covers merge, squash, and rebase methods; head-SHA guards; queues; bypasses; and separate cleanup authority. |
 | `github-publish-changes` | Commits and pushes intended Git changes while preserving unrelated work. | Includes read-only preflight, exact-tree checks, edge-case references, and a changelog. |
@@ -40,11 +39,6 @@ when its workflow depends on that host's tools or conventions.
 shared Agent Skills `name` and `description` frontmatter. Invoke it as
 `$write-repository-readme` in Codex or `/write-repository-readme` in Claude
 Code. Its `agents/openai.yaml` file changes Codex presentation only.
-
-`clispecforge-scaffold` is host-neutral in the same way. Invoke it as
-`$clispecforge-scaffold` in Codex or `/clispecforge-scaffold` in Claude Code. It
-describes tools by capability and uses ordinary shell commands, so the host
-supplies the generation and its own approval and file-writing capabilities.
 
 `project-goal-interview` and `architecture-decision-interview` use the same
 shared package shape. Invoke them with `$project-goal-interview` and
@@ -71,11 +65,6 @@ repository. Codex uses `~/.agents/skills/`; Claude Code uses
 `agent-browser-research-triage` depends on the separate
 [`agent-browser`](https://github.com/vercel-labs/agent-browser) CLI. The skill
 checks for it and never installs or configures it automatically.
-
-`clispecforge-scaffold` depends on the separate
-[CliSpecForge](https://github.com/lilabrooks/clispecforge) command, version
-0.7.0 or newer. The skill checks for it and never installs it, its provider
-extras, or any credential automatically.
 
 For example, from the repository root:
 
