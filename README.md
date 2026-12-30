@@ -17,16 +17,16 @@ canonical documentation.
 
 | Skill | Purpose | Notes |
 | --- | --- | --- |
-| `agent-browser-research-triage` | Decides when public-web research warrants `agent-browser` for rendered interaction, page triage, or visual evidence. | Uses isolated, read-only sessions with a bundled deny-by-default policy and keeps final factual sourcing on citation-capable tools. |
-| `architecture-decision-interview` | Works through a consequential architecture choice and records the result as an ADR. | Checks repository evidence, credible alternatives, consequences, reversibility, and the authority boundary between a proposed decision and implementation. |
-| `clean-git-branches` | Audits and safely cleans local and remote Git branches while checking that default-branch refs stay synchronized. | Handles squash-merged branches, pruning, exact-SHA checks, and verified deletion. |
-| `first-use-test` | Plans or runs first-use tests on real interfaces with contrasting simulated users. | Checks what each person believed against saved results and what the next person received. |
-| `github-merge-pull-request` | Inspects and merges an exact GitHub pull-request candidate. | Covers merge, squash, and rebase methods; head-SHA guards; queues; bypasses; and separate cleanup authority. |
-| `github-publish-changes` | Commits and pushes intended Git changes while preserving unrelated work. | Includes read-only preflight, exact-tree checks, edge-case references, and a changelog. |
-| `prepare-agent-compatible-repository` | Audits and reconciles repository guidance for Codex and Claude Code. | Uses shared `AGENTS.md` rules, small `CLAUDE.md` adapters, scope checks, and explicit host differences. |
-| `project-goal-interview` | Turns a project idea or vague brief into a concrete, testable goal. | Covers target behavior, realistic examples, success checks, constraints, non-goals, and a first shippable slice. |
-| `verify-repository` | Runs evidence-based repository readiness, QA, coverage, and hygiene audits. | Includes a read-only repository audit script. |
-| `write-repository-readme` | Creates, audits, and revises README files for new or existing repositories. | Checks structure, navigation, length, rendered flow, links, commands, badges, and repository facts. |
+| `agent-browser-research-triage` | Decide when public web research needs a browser. | Use `agent-browser` in an isolated, read-only session to see what appears after a click or filter change. Verify claims with sources you can cite. |
+| `architecture-decision-interview` | Choose a design that fits your project’s constraints and record why. | An architecture decision record (ADR) captures the alternatives, trade-offs, and reasons to revisit the choice. Implementation needs separate approval. |
+| `clean-git-branches` | See which local and remote branches are safe to delete, even after a squash merge. | Check for unmerged work and open pull requests. Verify deletions and check that the default branch matches its remote. |
+| `first-use-test` | Spot confusing steps in a real app or command-line tool. | Compare what simulated first-time users think happened with the actual result. For shared tasks, check what the next user sees. |
+| `github-merge-pull-request` | Merge only the version of a pull request you reviewed. | Check approvals and CI, then stop if the latest commit changes. Queuing, bypassing checks, and deleting branches require separate approval. |
+| `github-publish-changes` | Commit and push only the changes you mean to share. | Verify exactly what’s staged. Pull requests, releases, and history rewrites require separate approval. |
+| `prepare-agent-compatible-repository` | Keep project rules consistent across Codex and Claude Code. | Put shared rules in `AGENTS.md` and import them in `CLAUDE.md`. Preserve intentional differences between the tools. |
+| `project-goal-interview` | Turn a rough idea into a testable goal and decide what to build first. | Use concrete examples to define success, identify constraints, and agree on what’s out of scope. |
+| `verify-repository` | Find out what could block a commit or release. | Run the project’s checks and look for gaps in test coverage. Use the read-only audit script to spot setup problems. |
+| `write-repository-readme` | Help new users understand your project and get it running. | Write or revise the README, verify the setup commands and links, and check how the page renders on desktop and mobile. |
 
 ## Agent compatibility
 
