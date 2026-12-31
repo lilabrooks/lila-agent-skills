@@ -23,10 +23,8 @@ jobs:
       - name: Install uv and Python
         uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
         with:
-          # Pin CI's uv explicitly. Without this the action derives the version
-          # from `required-version` in pyproject.toml, which couples the tool
-          # CI validates against to a constraint meant for local checkouts.
-          version: "0.11.33"
+          # Keep the CI version independent of the range for contributors and Dependabot.
+          version: "0.14.0"
           enable-cache: true
           python-version: ${{ matrix.python-version }}
 

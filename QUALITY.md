@@ -236,9 +236,10 @@ archive.
 The Quality workflow invokes the same `make check` target used locally and has
 read-only repository permissions. The Pages workflow publishes the static
 `docs/` catalog with the minimum `pages: write` and `id-token: write`
-permissions required by GitHub Pages. Official actions in both workflows are
-pinned to immutable commits. Review and update those pins when an action
-publishes a security or maintenance release.
+permissions required by GitHub Pages. Repository settings require actions
+to use full commit SHAs. Review and update those pins when an action publishes
+a security or maintenance release. GitHub's default CodeQL setup scans Python
+and GitHub Actions separately from `make check`.
 
 ### Dependency updates
 
@@ -248,14 +249,20 @@ at 2 per ecosystem, and uses the `chore(deps)` commit prefix. Dependabot does
 not auto-merge changes; every update remains subject to review and the Quality
 workflow.
 
-Dependabot alerts and security updates are controlled through GitHub repository
-settings. GitHub can raise version-update pull requests for SHA-pinned actions.
-Dependabot alerts require semantic-version action references, so SHA references
-need separate advisory review. The uv runtime requirement accepts patch releases
-within one minor line because uv [documents patch releases as
-non-breaking](https://docs.astral.sh/uv/reference/policies/versioning/). GitHub
-Actions resolves the highest matching version through `setup-uv`. Review the
-lower bound and minor-version ceiling separately during dependency maintenance.
+GitHub repository settings enable Dependabot alerts and security update
+pull requests independently of the monthly schedule. Review advisories for
+SHA-pinned actions separately. The `certifi` and `urllib3` packages in
+`uv.lock` come through `requests` and `detect-secrets` in the development
+group. Installed skills do not use this environment.
+
+The Quality workflow pins uv 0.14.0. Contributors and Dependabot can use
+`>=0.11.29,<0.15`. Dependabot runs its own version of uv, so an update can
+fail with `tool_version_not_supported` even when CI passes. When that happens,
+check the updater log for its version. Before raising the upper bound, run
+`uv lock --check` and `make check` with that version and verify the lockfile
+still works with the oldest supported version. Review the CI pin separately.
+The [uv versioning policy](https://docs.astral.sh/uv/reference/policies/versioning/)
+allows breaking changes in minor releases.
 
 ## Deliberate deferrals
 
