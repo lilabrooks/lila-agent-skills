@@ -8,10 +8,11 @@ Guide Claude Code and OpenAI Codex with the questions you ask, the
 trade-offs you weigh, and the checks you run in your own engineering work.
 
 Use the [architecture interview](skills/architecture-decision-interview/SKILL.md)
-to compare database options against your constraints and record when to
-revisit the choice. In a shared editor, [first-use testing](skills/first-use-test/SKILL.md)
-can check whether a simulated writer notices a request for changes when
-they return to a draft.
+to compare design alternatives against your project’s constraints, record
+why you chose one, and decide when to revisit it.
+With [first-use testing](skills/first-use-test/SKILL.md), see where
+simulated users get stuck on real interfaces and whether they understand
+the results of their actions.
 
 [Browse the skill catalog](https://lilabrooks.github.io/lila-agent-skills/)
 or [install a skill](#install-a-skill). Each folder in [`skills/`](skills/)
@@ -22,15 +23,15 @@ may point to supporting references, scripts, or assets.
 
 | Skill | Purpose | Notes |
 | --- | --- | --- |
-| `agent-browser-research-triage` | Decide when public web research needs a browser. | Use `agent-browser` in an isolated, read-only session to see what appears after a click or filter change. Verify claims with sources you can cite. |
+| `agent-browser-research-triage` | Decide when public web research needs a browser. | Use `agent-browser` in an isolated, read-only session to screen sources or inspect interactive pages. Verify claims with sources you can cite. |
 | `architecture-decision-interview` | Choose a design that fits your project’s constraints and record why. | An architecture decision record (ADR) captures the alternatives, trade-offs, and reasons to revisit the choice. Implementation needs separate approval. |
 | `clean-git-branches` | See which local and remote branches are safe to delete, even after a squash merge. | Check for unmerged work and open pull requests. Verify deletions and check that the default branch matches its remote. |
-| `first-use-test` | Spot confusing steps in a real app or command-line tool. | Compare what simulated first-time users think happened with the actual result. For shared tasks, check what the next user sees. |
+| `first-use-test` | Find where simulated first-time users get stuck on real interfaces. | Compare what users think happened with the actual result. Test recovery from errors and check what the next person sees in a shared task. |
 | `github-merge-pull-request` | Merge only the version of a pull request you reviewed. | Check approvals and CI, then stop if the latest commit changes. Queuing, bypassing checks, and deleting branches require separate approval. |
 | `github-publish-changes` | Commit and push only the changes you mean to share. | Verify exactly what’s staged. Pull requests, releases, and history rewrites require separate approval. |
 | `prepare-agent-compatible-repository` | Keep project rules consistent across Codex and Claude Code. | Put shared rules in `AGENTS.md` and import them in `CLAUDE.md`. Preserve intentional differences between the tools. |
-| `project-goal-interview` | Turn a rough idea into a testable goal and decide what to build first. | Use concrete examples to define success, identify constraints, and agree on what’s out of scope. |
-| `verify-repository` | Find out what could block a commit or release. | Run the project’s checks and look for gaps in test coverage. Use the read-only audit script to spot setup problems. |
+| `project-goal-interview` | Define or refine a project goal you can test. | Use concrete examples to agree on what to build first, how to measure success, and what’s out of scope. |
+| `verify-repository` | Check whether agents can work in a repository and what could block a commit or release. | Run the project’s checks and look for gaps in test coverage. Use the read-only audit script to spot setup problems. |
 | `write-repository-readme` | Help new users understand your project and get it running. | Write or revise the README, verify the setup commands and links, and check how the page renders on desktop and mobile. |
 
 ## Agent compatibility
