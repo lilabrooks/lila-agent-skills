@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ten reusable Agent Skills for project planning, architecture, research, usability testing, Git, GitHub, repository checks, and documentation.">
+  <meta name="description" content="Ten skills guide Claude Code and OpenAI Codex on what to ask, how to weigh engineering trade-offs, and what to verify before shipping code.">
   <meta name="author" content="Lila Brooks">
-  <meta property="og:title" content="Lila Brooks's agent skills">
-  <meta property="og:description" content="Ten reusable Agent Skills for careful project and repository work.">
+  <meta property="og:title" content="Agent skills for Claude Code and OpenAI Codex · Lila Brooks">
+  <meta property="og:description" content="Ten skills to help Claude Code and OpenAI Codex compare designs, test interfaces with simulated first-time users, and check changes before a commit.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://lilabrooks.github.io/lila-agent-skills/">
-  <title>Lila Brooks's agent skills</title>
+  <title>Agent skills for Claude Code and OpenAI Codex · Lila Brooks</title>
   <link rel="canonical" href="https://lilabrooks.github.io/lila-agent-skills/">
   <link rel="license" href="https://github.com/lilabrooks/lila-agent-skills/blob/main/LICENSE">
   <link rel="stylesheet" href="./theme/compact-theme.css">
@@ -38,16 +38,16 @@
   <main id="content">
     <div class="compact-hero compact-shell">
       <div>
-        <p class="compact-eyebrow">10 reusable workflows · latest release v0.2.0</p>
-        <h1 class="compact-title">Repository work, <em>written down carefully.</em></h1>
+        <p class="compact-eyebrow">10 agent skills · latest release v0.2.0</p>
+        <h1 class="compact-title">Guide the choices <em>your agent makes.</em></h1>
         <div class="compact-actions">
           <a class="compact-button compact-button-primary" href="#skills">Browse the skills</a>
           <a class="compact-button" href="https://github.com/lilabrooks/lila-agent-skills/blob/main/README.md">Read the README</a>
         </div>
       </div>
       <div>
-        <p class="compact-lede">Personal Agent Skills for project definition, architecture, usability testing, Git, GitHub, repository checks, and documentation. Every card points to its canonical <code>SKILL.md</code>, where the complete workflow lives.</p>
-        <p class="catalog-meta"><span>Codex</span><span>Claude Code</span><span>Agent Skills</span></p>
+        <p class="compact-lede">Each skill tells your agent what to ask, how to weigh engineering trade-offs, and what to verify. Compare designs against your constraints or check exactly what goes into a commit.</p>
+        <p class="catalog-meta"><span>Claude Code</span><span>OpenAI Codex</span><span>Agent Skills</span></p>
       </div>
     </div>
 
@@ -56,8 +56,8 @@
         <div class="compact-section-head">
           <p class="compact-eyebrow">Skill catalog</p>
           <div>
-            <h2 class="compact-section-title">Ten skills for agent work.</h2>
-            <p class="compact-section-copy">Each skill is independently installable. Open its source for triggers, boundaries, commands, and verification steps.</p>
+            <h2 class="compact-section-title">Choose a skill by task.</h2>
+            <p class="compact-section-copy">Each skill installs separately. Open its <code>SKILL.md</code> to see when to use it, which decisions need your input, and how to check the result.</p>
           </div>
         </div>
         <div class="compact-grid">
@@ -172,7 +172,7 @@ ln -s "$PWD/skills/$skill_name" "$HOME/.claude/skills/$skill_name"</code></pre>
           <article class="compact-card catalog-card">
             <span class="compact-tag">Compatibility</span>
             <h3 class="compact-card-title">Agent Skills hosts</h3>
-            <p>The shared workflow for each package lives in <code>SKILL.md</code>. Optional Codex metadata stays in <code>agents/openai.yaml</code>. Host-specific requirements are called out inside each skill.</p>
+            <p>Claude Code and Codex read the same <code>SKILL.md</code> instructions. Optional Codex metadata lives in <code>agents/openai.yaml</code>. Each skill lists the tools it needs.</p>
             <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/README.md#agent-compatibility">Compatibility notes</a></p>
           </article>
           <article class="compact-card catalog-card">

@@ -4,14 +4,19 @@
 [![Coverage gate](https://img.shields.io/badge/coverage-%E2%89%A595%25-brightgreen)](QUALITY.md#tests-and-coverage)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
 
-This repository is the version-controlled source for Lila Brooks's reusable
-Agent Skills packages. Every direct child of `skills/` is independently
-installable and contains a required `SKILL.md` plus any supporting metadata,
-references, scripts, or assets.
+Guide Claude Code and OpenAI Codex with the questions you ask, the
+trade-offs you weigh, and the checks you run in your own engineering work.
 
-[Browse the one-page skill catalog](https://lilabrooks.github.io/lila-agent-skills/)
-for a compact overview. This README and each package's `SKILL.md` remain the
-canonical documentation.
+Use the [architecture interview](skills/architecture-decision-interview/SKILL.md)
+to compare database options against your constraints and record when to
+revisit the choice. In a shared editor, [first-use testing](skills/first-use-test/SKILL.md)
+can check whether a simulated writer notices a request for changes when
+they return to a draft.
+
+[Browse the skill catalog](https://lilabrooks.github.io/lila-agent-skills/)
+or [install a skill](#install-a-skill). Each folder in [`skills/`](skills/)
+is an independent package. Its `SKILL.md` contains the instructions and
+may point to supporting references, scripts, or assets.
 
 ## Skill inventory
 
@@ -30,10 +35,10 @@ canonical documentation.
 
 ## Agent compatibility
 
-The core workflow for each package lives in `SKILL.md`. Optional
+Claude Code and Codex read the same `SKILL.md` instructions. Optional
 `agents/openai.yaml` files add Codex interface metadata and can be ignored by
 other Agent Skills-compatible hosts. A skill may still name a specific host
-when its workflow depends on that host's tools or conventions.
+when it depends on that host's tools or conventions.
 
 `write-repository-readme` keeps its workflow host-neutral and uses only the
 shared Agent Skills `name` and `description` frontmatter. Invoke it as
