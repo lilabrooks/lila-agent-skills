@@ -18,8 +18,8 @@ The full gate runs these checks in order:
 
 1. Ruff formatting and lint checks for repository Python.
 2. Strict mypy analysis for maintained Python utilities.
-3. Yamllint for skill metadata, citation metadata, Dependabot configuration, and
-   GitHub Actions workflows.
+3. Yamllint for skill metadata, behavioral fixtures, live evals, citation
+   metadata, Dependabot configuration, and GitHub Actions workflows.
 4. Repository-specific semantic validation for Agent Skills packages.
 5. Deterministic behavioral contracts for the repository workflow skills.
 6. Pytest regression and edge-case tests.
@@ -66,6 +66,12 @@ same content covered by repository validation and behavioral contracts.
 Independent copies under `~/.codex/skills/` are unsupported because they can
 drift silently. Preserve and compare any legacy copy before replacing it with a
 link.
+
+The installation examples use `scripts/link-skill.sh`. Tests run it with a
+temporary home and clone to check both hosts, repeated installs and conflicts.
+The catalog and README group the same packages by task. Tests compare the
+groups and package links against the checkout. Release links follow GitHub
+tags so publishing a new version needs no edit to the catalog.
 
 ### Cross-host skill packages
 
@@ -151,13 +157,18 @@ consistency, and achievement evidence.
 
 `scripts/check_skill_behavior.py` is an evaluator that does not load the checked
 skills as instructions. It checks machine-readable contracts and calibrated
-outputs in `tests/fixtures/skill_behavior.yaml`. Each complex scenario contains
-four variants: an unguarded baseline, a treatment, a same-skill self-review, and
-an intentionally weakened mutation. The treatment must pass every independent
-hard check and beat the baseline. Baseline and mutation variants must fail. The
-self-review is diagnostic evidence and cannot rescue a failing treatment.
+outputs in `tests/fixtures/behavior/<skill>.yaml`. Each package has one
+matching file. The filename determines which `SKILL.md` the contract checks.
+Every scenario declares its owning `skill` and a globally unique `id`.
+Use `requires` to list other packages involved in a handoff. Skills with only
+instruction checks use `scenarios: []`. Removing a package leaves a failing
+check until its fixture and any dependent scenarios are reconciled.
 
-The fixture covers every current repository skill. It checks verification tier
+Each scenario has four variants. Treatment and self-review must pass all
+checks. Baseline and mutation must fail, and the treatment must beat the
+baseline. A successful self-review cannot rescue a failed treatment.
+
+The fixtures cover every current repository skill. They check verification tier
 selection, exact refspecs and force leases, strict push exception modes,
 pull-request merge-method selection, exact head-SHA guards, merge-state
 verification, shared agent-instruction imports, nested scope,

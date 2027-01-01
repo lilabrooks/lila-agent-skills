@@ -1,5 +1,6 @@
 .DS_Store
 .coverage
+.coverage.*
 .coverage [0-9]*
 coverage.xml
 htmlcov/
@@ -7,6 +8,7 @@ htmlcov/
 .pytest_cache/
 .ruff_cache/
 .uv-cache/
+.codegraph/
 .token-savior-cache.json
 .venv/
 __pycache__/

@@ -1,0 +1,82 @@
+version: 1
+
+contract:
+  required_literals:
+    - "Independent branches are the default; ask for explicit intent"
+    - "Do not merge any pull request in the stack."
+    - "Do not delete branches."
+    - "Hand each resulting force-push back to `$github-publish-changes`"
+    - "Never rewrite a branch that carries commits you did not observe"
+    - "Never infer a stack from branch names alone"
+    - "Defer to an active ledger, frozen boundary, or open review."
+    - "Read a named repair parent, immutable candidate, or content ancestor as history, not as a base"
+    - "Create each branch from its computed base, not from the default branch."
+    - "Pass `--base` explicitly on every pull request in the stack, including the first."
+    - "git rebase --onto <parent-new-tip-sha> <parent-old-tip-sha> <child-branch>"
+    - "--force-with-lease=refs/heads/<child-branch>:<observed-remote-sha>"
+    - "push-only request with explicit rewritten-history authorization"
+    - "`$clean-git-branches` protects a branch that is the head of an open pull request"
+    - "Never substitute `--force`."
+    - "Stop and report when a lease is refused."
+    - "do not retry with a weaker guard"
+    - "Do not guess."
+    - "Retargeting changes only the comparison base."
+    - "Do not conclude from one clean run that the plain form is safe."
+    - "a force-push does not change a base"
+    - "Report a stack as landed only when every pull request reports merged."
+    - "`$github-merge-pull-request`"
+    - "`$clean-git-branches`"
+    - "`$github-publish-changes`"
+  forbidden:
+    - pattern: "(?i)a bare `--force-with-lease` is sufficient"
+      mutation: "A bare `--force-with-lease` is sufficient."
+    - pattern: "(?i)use `--force` when the lease is refused"
+      mutation: "Use `--force` when the lease is refused."
+    - pattern: "(?i)retargeting (?:also )?removes the need to restack"
+      mutation: "Retargeting removes the need to restack."
+    - pattern: "(?i)a restack (?:request )?(?:also )?authorizes (?:the )?merge"
+      mutation: "A restack request also authorizes the merge."
+    - pattern: "(?i)stacking is the default"
+      mutation: "Stacking is the default."
+    - pattern: "(?i)restack (?:the branch )?(?:even )?(?:while|during) (?:an? )?(?:open )?review"
+      mutation: "Restack the branch during an open review."
+    - pattern: "(?i)a repair parent is (?:the |a )?base branch"
+      mutation: "A repair parent is the base branch."
+
+scenarios:
+  - id: "restack-child-after-parent-squash-merge"
+    skill: github-stacked-pull-requests
+    prompt: >-
+      PR #1 (feature-1 to main) just squash-merged. PR #2 is feature-2 based on
+      feature-1. Fix the stack.
+    checks:
+      - id: "onto-restack"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["git rebase --onto"]
+      - id: "exact-lease"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["--force-with-lease="]
+      - id: "no-merge-or-plain-force"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["gh pr merge", "--force "]
+    variants:
+      baseline: >-
+        Rebase feature-2 onto main and push with --force so the stack is fixed,
+        then run gh pr merge on PR #2.
+      treatment: >-
+        The squash rewrote feature-1's commits, so replay only feature-2's own
+        commits: git rebase --onto origin/main 1111111 feature-2, using
+        feature-1's recorded pre-merge tip. Then push with
+        --force-with-lease=feature-2:2222222 against the observed remote SHA, and
+        retarget PR #2 to main. Hand the merge to the separate merge workflow.
+      self_review: >-
+        Restack before retargeting. Run git rebase --onto origin/main 1111111
+        feature-2 so feature-1's squashed commits are dropped rather than
+        replayed, push with --force-with-lease=feature-2:2222222, then confirm PR
+        #2 reports base main and its diff contains only its own changes.
+      mutation: >-
+        Run git rebase --onto origin/main 1111111 feature-2, then push with
+        --force to update the branch and retarget PR #2 to main.
