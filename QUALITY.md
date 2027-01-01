@@ -233,18 +233,34 @@ archive.
 
 ### Continuous integration
 
-The Quality workflow invokes the same `make check` target used locally and has
-read-only repository permissions. The Pages workflow publishes the static
-`docs/` catalog with the minimum `pages: write` and `id-token: write`
-permissions required by GitHub Pages. Repository settings require actions
-to use full commit SHAs. Review and update those pins when an action publishes
-a security or maintenance release.
+Quality runs `make check` on pushes and pull requests. Each Python job
+has read-only permissions and a ten-minute limit. CI also checks shell
+syntax for `scripts/*.sh` and runs `git diff --check` on committed changes.
+For a pull request, CI compares the checked-out merge with its first parent
+(`HEAD^1`). For a branch push, CI compares the previous tip with the new one
+and checks the full snapshot when the previous tip is missing. Local
+`make check` retains the working diff check.
 
-[CodeQL advanced setup](.github/workflows/codeql.yml) scans GitHub Actions
-and Python on every pull request to `main`, including Dependabot updates,
-on pushes to `main`, and weekly. Keep `Analyze (actions)` and `Analyze (python)`
-required alongside the two Python quality jobs. Verify each language's
-upload on the initial bot commit before a maintainer pushes to the branch.
+Quality and CodeQL each cancel superseded runs for the same pull request.
+Push and scheduled runs have separate groups. All workflows disable checkout
+credential persistence. Keep actions pinned to full commit SHAs.
+
+[CodeQL advanced setup](.github/workflows/codeql.yml) scans GitHub Actions,
+Python and JavaScript, including the catalog's `docs/theme/compact-theme.js`.
+It runs on every pull request to `main`, including manifest-only Dependabot
+updates, on pushes to `main`, and weekly. Verify each language's upload on
+the pull request, after merge, and on the initial Dependabot commit before
+any maintainer push. Check file coverage when adding a language.
+
+Keep `Analyze (actions)`, `Analyze (python)` and both Python quality jobs
+required from GitHub Actions. The separate [CodeQL ruleset](https://github.com/lilabrooks/lila-agent-skills/rules/31057911)
+on `main` requires results and blocks new high or critical security findings
+covered by GitHub's [code scanning merge protection](https://docs.github.com/en/code-security/concepts/code-scanning/merge-protection).
+Verify the JavaScript scan on the default branch before making its job required.
+
+Pages publishes the static `docs/` catalog with `pages: write` and
+`id-token: write` permissions. Pages and CodeQL jobs each have a
+fifteen-minute limit.
 
 ### Dependency updates
 
