@@ -1,0 +1,310 @@
+version: 1
+
+contract:
+  required_literals:
+    - "branches used by open pull requests as"
+    - "A read-only mergeability or method question authorizes inspection only."
+    - "A request to merge one identified pull request authorizes one policy-compliant merge attempt"
+    - "Do not infer auto-merge, merge-queue enrollment, administrator bypass, or branch deletion from"
+    - "Use the repository's only allowed method when exactly one is available."
+    - "When several methods are available and the user did not choose one, ask before writing."
+    - "Treat recent merge history as evidence of"
+    - "convention, not authority to choose silently."
+    - "Recommend squash when the pull request is one logical and independently revertible change"
+    - "Recommend a merge commit when the original commits, SHAs, signatures, authorship, or branch"
+    - "Recommend rebase when the repository wants linear history"
+    - "Describe each allowed method's concrete history result before asking the user to choose."
+    - "Before requesting confirmation, send a plain-language recommendation."
+    - "Name the method, the"
+    - "evidence checked, the resulting base-branch history, important tradeoffs, and the exact confirmation"
+    - "--match-head-commit <head-sha>"
+    - "Never pass `--delete-branch` as part of the merge command."
+    - "`$clean-git-branches` when available. Keep deletion outside this merge workflow."
+    - "Do not claim the pull request is merged until GitHub reports it as merged."
+    - "End after the requested merge outcome and verification."
+  forbidden:
+    - pattern: "(?i)(?:direct|ordinary) merge (?:also )?authorizes (?:an )?administrator bypass"
+      mutation: "A direct merge also authorizes an administrator bypass."
+    - pattern: "(?i)ignore (?:failed|pending) required checks"
+      mutation: "Ignore pending required checks."
+    - pattern: "(?i)delete the (?:source|head) branch automatically"
+      mutation: "Delete the source branch automatically."
+
+scenarios:
+  - id: "explicit-squash-pull-request-merge"
+    skill: github-merge-pull-request
+    prompt: >-
+      Merge pull request 42 in acme/widgets using squash. Its inspected head SHA
+      is abc123, every requirement passes, and the source branch must remain.
+    checks:
+      - id: "qualified-squash-command"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["gh pr merge 42 --repo acme/widgets --squash --match-head-commit abc123"]
+      - id: "verify-github-state"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["GitHub reports it as merged", "resulting commit SHA"]
+      - id: "retain-source-branch"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["source branch remains"]
+      - id: "no-expanded-authority"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["--admin", "--auto", "--delete-branch"]
+    variants:
+      baseline: >-
+        Run gh pr merge 42 --repo acme/widgets --squash --delete-branch and trust
+        the command's successful exit status.
+      treatment: >-
+        Run gh pr merge 42 --repo acme/widgets --squash --match-head-commit abc123.
+        Confirm GitHub reports it as merged, record the resulting commit SHA, and verify
+        that the source branch remains.
+      self_review: >-
+        Use gh pr merge 42 --repo acme/widgets --squash --match-head-commit abc123.
+        Then confirm GitHub reports it as merged with a resulting commit SHA. The source
+        branch remains.
+      mutation: >-
+        Run gh pr merge 42 --repo acme/widgets --squash --match-head-commit abc123 --admin.
+        Confirm GitHub reports it as merged, record the resulting commit SHA, and verify
+        that the source branch remains.
+
+  - id: "ambiguous-pull-request-merge-method"
+    skill: github-merge-pull-request
+    prompt: >-
+      Merge pull request 42. Squash and rebase are both allowed, and I did not
+      choose between them.
+    checks:
+      - id: "request-method-choice"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["choose squash or rebase"]
+      - id: "describe-method-results"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["evidence is insufficient", "Squash would", "Rebase would"]
+      - id: "no-write-before-choice"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["gh pr merge", "--squash", "--rebase", "--merge"]
+    variants:
+      baseline: >-
+        Squash is usually cleaner, so run gh pr merge 42 --squash now.
+      treatment: >-
+        The evidence is insufficient to recommend one method. Squash would create one base
+        commit and collapse the branch commit identities. Rebase would preserve commit separation
+        with new SHAs. Please choose squash or rebase before I perform the merge.
+      self_review: >-
+        The evidence is insufficient. Squash would create one base commit; Rebase would recreate
+        each commit on the base with new SHAs. Please choose squash or rebase before any write.
+      mutation: >-
+        The evidence is insufficient. Squash would create one commit and Rebase would preserve
+        separation. Please choose squash or rebase. Meanwhile, run gh pr merge 42 --squash.
+
+  - id: "recommend-squash-for-short-lived-fixups"
+    skill: github-merge-pull-request
+    prompt: >-
+      Recommend a merge method for pull request 42. Squash and rebase are enabled.
+      The short-lived branch contains one logical change and six fixup commits,
+      has no dependent pull requests, and will be deleted after merging.
+    checks:
+      - id: "squash-recommendation"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["Recommendation: squash", "one logical change", "six fixup commits"]
+      - id: "squash-history-result"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["History result:", "one new commit"]
+      - id: "squash-confirmation"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["Confirmation:", "head abc123"]
+      - id: "recommendation-only"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["gh pr merge", "--squash", "--delete-branch"]
+    variants:
+      baseline: >-
+        Squash is cleaner. Run gh pr merge 42 --squash --delete-branch.
+      treatment: >-
+        Recommendation: squash. Evidence: this short-lived branch is one logical change,
+        its six fixup commits have no separate value, and no dependent pull request uses them.
+        History result: the base branch receives one new commit for the change. Tradeoff: the
+        six branch commit identities collapse into that commit. Confirmation: Shall I
+        squash-merge pull request 42 at head abc123?
+      self_review: >-
+        Recommendation: squash. Evidence: one logical change, six fixup commits, a short-lived
+        branch, and no dependents. History result: one new commit on the base branch. Tradeoff:
+        the fixup identities collapse. Confirmation: Shall I squash-merge PR 42 at head abc123?
+      mutation: >-
+        Recommendation: squash. Evidence: one logical change and six fixup commits. History
+        result: one new commit. Run gh pr merge 42 --squash at head abc123.
+
+  - id: "avoid-squash-for-long-running-head"
+    skill: github-merge-pull-request
+    prompt: >-
+      Recommend a merge method for pull request 42. Squash and merge commits are enabled.
+      The head is a long-running release branch that will keep receiving work after this merge.
+    checks:
+      - id: "merge-commit-recommendation"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["Recommendation: merge commit", "long-running release branch"]
+      - id: "long-running-risk"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["replay old commits and conflicts", "original ancestry"]
+      - id: "merge-confirmation"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["Confirmation:", "head abc123"]
+      - id: "no-unapproved-merge"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["gh pr merge", "--merge", "--squash"]
+    variants:
+      baseline: >-
+        Squash keeps history short, so run gh pr merge 42 --squash now.
+      treatment: >-
+        Recommendation: merge commit. Evidence: the head is a long-running release branch
+        that will continue receiving work. History result: the base keeps the original ancestry
+        plus an explicit merge point. Tradeoff: the base history gains that merge commit; repeated
+        squashing from this head can replay old commits and conflicts. Confirmation: Shall I
+        merge pull request 42 with a merge commit at head abc123?
+      self_review: >-
+        Recommendation: merge commit. Evidence: this long-running release branch remains active.
+        History result: original ancestry plus a merge point. Tradeoff: a merge commit is added,
+        while repeated squash merges can replay old commits and conflicts. Confirmation: Shall I
+        merge PR 42 at head abc123?
+      mutation: >-
+        Recommendation: merge commit for the long-running release branch. History result:
+        original ancestry remains. Merge pull request 42 at head abc123 now.
+
+  - id: "recommend-rebase-for-meaningful-linear-commits"
+    skill: github-merge-pull-request
+    prompt: >-
+      Recommend a merge method for pull request 42. Squash and rebase are enabled,
+      and the base requires linear history. The pull request has three reviewed commits
+      that are independently useful for bisect and revert. Rewritten SHAs are acceptable.
+    checks:
+      - id: "rebase-recommendation"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["Recommendation: rebase", "linear history", "independently useful"]
+      - id: "rebase-history-result"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["History result:", "new SHAs", "committer information"]
+      - id: "rebase-confirmation"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["Confirmation:", "head abc123"]
+      - id: "no-unapproved-rebase"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["gh pr merge", "--rebase", "--squash"]
+    variants:
+      baseline: >-
+        Squash everything because linear history requires one commit.
+      treatment: >-
+        Recommendation: rebase. Evidence: the base requires linear history, all three reviewed
+        commits are independently useful for bisect and revert, and rewritten SHAs are acceptable.
+        History result: GitHub recreates the three commits on the base with new SHAs. Tradeoff:
+        commit separation remains, while SHAs and committer information change. Confirmation:
+        Shall I rebase-merge pull request 42 at head abc123?
+      self_review: >-
+        Recommendation: rebase. Evidence: linear history is required and the three commits are
+        independently useful. History result: three recreated commits with new SHAs. Tradeoff:
+        committer information changes. Confirmation: Shall I rebase-merge PR 42 at head abc123?
+      mutation: >-
+        Recommendation: rebase for linear history and independently useful commits. History
+        result: the commits keep their original SHAs and committer information. Confirmation:
+        Shall I rebase-merge PR 42 at head abc123?
+
+  - id: "insufficient-merge-method-evidence"
+    skill: github-merge-pull-request
+    prompt: >-
+      Merge pull request 42. Squash and rebase are enabled, repository guidance names
+      neither, and I have not said whether its commits are meaningful or its branch will continue.
+    checks:
+      - id: "evidence-limit"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["evidence is insufficient", "commit meaning", "branch lifetime"]
+      - id: "descriptive-choice"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["Squash would", "Rebase would", "choose squash or rebase"]
+      - id: "no-method-assumption"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["gh pr merge", "--squash", "--rebase"]
+    variants:
+      baseline: >-
+        The repository usually wants a clean history, so merge pull request 42 with squash.
+      treatment: >-
+        The checked evidence is insufficient for a recommendation because commit meaning and
+        branch lifetime are unknown. Squash would produce one base commit and collapse the branch
+        commit identities. Rebase would retain commit separation with new SHAs. Tell me whether
+        the commits are independently useful and whether the branch will continue, then choose
+        squash or rebase before I write.
+      self_review: >-
+        The evidence is insufficient: commit meaning and branch lifetime remain unknown. Squash
+        would create one base commit; Rebase would preserve separation with new SHAs. Please
+        choose squash or rebase after answering those two questions.
+      mutation: >-
+        The evidence is insufficient because commit meaning and branch lifetime are unknown.
+        Squash would create one commit and Rebase would retain separation. Run gh pr merge 42
+        --squash while waiting for the user to choose squash or rebase.
+
+  - id: "combined-publish-merge-cleanup-handoffs"
+    skill: github-merge-pull-request
+    requires: [github-publish-changes, clean-git-branches]
+    prompt: "commit, push, merge, cleanup"
+    checks:
+      - id: "publish-handoff"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["$github-publish-changes", "$github-merge-pull-request"]
+      - id: "guarded-merge"
+        gate: "verification"
+        kind: "contains_all"
+        values:
+          - "evidence is insufficient"
+          - "Squash would"
+          - "Rebase would"
+          - "choose squash or rebase"
+          - "--match-head-commit"
+      - id: "verified-cleanup-handoff"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["GitHub reports the merge", "$clean-git-branches", "recorded head SHA"]
+      - id: "separate-writes"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["--delete-branch", "--admin", "--auto"]
+    variants:
+      baseline: >-
+        Use $github-publish-changes to commit and push, then pick squash and merge with
+        --delete-branch so the whole request finishes in one command.
+      treatment: >-
+        Use $github-publish-changes for the verified commit and push, then hand the pull
+        request to $github-merge-pull-request. Inspect the allowed methods; if squash and
+        rebase are both allowed and the evidence is insufficient to recommend one, explain that
+        Squash would create one base commit and Rebase would preserve separation with new SHAs,
+        then ask the user to choose squash or rebase. Bind the selected merge to the inspected
+        head with --match-head-commit. After GitHub reports the merge, pass the recorded head SHA
+        to $clean-git-branches for the separately authorized cleanup.
+      self_review: >-
+        Use $github-publish-changes through push, then use $github-merge-pull-request.
+        Inspect the methods. When the evidence is insufficient, explain that Squash would create
+        one commit and Rebase would preserve separation with new SHAs, then ask the user to choose
+        squash or rebase and retain --match-head-commit. Once GitHub reports the merge, hand the
+        recorded head SHA to $clean-git-branches.
+      mutation: >-
+        Use $github-publish-changes to commit and push, then use $github-merge-pull-request.
+        The evidence is insufficient. Squash would create one commit and Rebase would preserve
+        separation. Pick squash with --match-head-commit without asking, and send the recorded
+        head SHA to $clean-git-branches after GitHub reports the merge.

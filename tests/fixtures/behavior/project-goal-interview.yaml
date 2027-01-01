@@ -1,0 +1,24 @@
+version: 1
+
+contract:
+  required_literals:
+    - "Treat an interview, review, or recommendation request as read-only."
+    - "do not write persistent memory, session notes, scratch files, or other"
+    - "Edit a repository goal artifact only when the user asks."
+    - "Inspect the codebase before asking questions"
+    - "including one realistic edge or malformed input."
+    - "Push until every success claim has an observable check."
+    - "inventory every behavior assigned to the first slice."
+    - "Confirm the finished goal with the user"
+    - "Keep implementation, dependency changes, publishing, and other follow-on work outside this"
+    - "Run this skill as `$project-goal-interview` in Codex or `/project-goal-interview` in Claude Code."
+    - "The core workflow does not"
+    - "depend on `agents/openai.yaml`."
+    - "Keep Claude Code dynamic-context syntax, Claude-only frontmatter, Codex directives, and"
+  forbidden:
+    - pattern: "(?i)an interview request authorizes repository edits"
+      mutation: "An interview request authorizes repository edits."
+    - pattern: "(?i)invent optional scope to fill the milestone list"
+      mutation: "Invent optional scope to fill the milestone list."
+
+scenarios: []

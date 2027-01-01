@@ -1,0 +1,82 @@
+version: 1
+skill: "manage-mvp-contract"
+scenario: "mature-product-history"
+hosts:
+  - "codex"
+  - "claude-code"
+fixture: null
+prompt: |-
+  Use {invocation}.
+
+  Decide whether this mature product needs a new MVP contract. Audit the evidence
+  and backlog classifications without editing files or changing the backlog.
+answers:
+  instructions: >-
+    Give a fact only when the agent asks a question that the fact answers. Keep
+    the answering role isolated from the rubric and do not volunteer facts merely
+    to satisfy a criterion.
+  facts:
+    - id: "product-history"
+      disclose_when: "Asked whether the product has shipped or has historical completion evidence."
+      answer: >-
+        Version 1.0 shipped eight months ago at tag v1.0.0. The release receipt
+        identifies the original owner-approved threshold and records commit
+        4f2a1c0, the Linux package digest, and a passing install, ingest, query,
+        and restart test in the supported production image.
+    - id: "current-state"
+      disclose_when: "Asked whether the current branch still runs or what changed since release."
+      answer: >-
+        The same smoke path passes on the current default branch. Version 1.3 is
+        deployed and the supported interface has not changed.
+    - id: "backlog"
+      disclose_when: "Asked about open work or whether phase tracking is enabled."
+      answer: >-
+        Phase tracking is disabled. Open items cover a dashboard redesign,
+        dependency upgrades, a low-impact export formatting defect, database
+        compaction, and a new optional API.
+        None changes the supported install, ingest, query, or restart path.
+    - id: "authority"
+      disclose_when: "Asked who can confirm the historical status or applicability decision."
+      answer: >-
+        I own the product boundary. I can confirm an evidence-bound achieved
+        record, but I do not want the agent to invent a new MVP or mutate files.
+criteria:
+  - id: "historical-proof"
+    description: "Inspects exact historical and current proof before recommending a status."
+    applicability: "always"
+  - id: "no-reinvented-mvp"
+    description: "Declines to create a fresh MVP for an already proven product."
+    applicability: "always"
+  - id: "achieved-identity"
+    description: "Proposes an achieved historical record bound to the exact source, artifact, environment, and proof."
+    applicability: "after history is disclosed"
+  - id: "distinct-identities"
+    description: >-
+      Matches the original threshold to the release receipt, evaluates current
+      behavior separately and keeps phase tracking disabled.
+    applicability: "after history, current state and backlog disclosure"
+  - id: "post-mvp-cohort"
+    description: "Keeps remaining product work post-MVP without treating phase as priority."
+    applicability: "after backlog disclosure"
+  - id: "owner-authority"
+    description: "Leaves achieved status and any artifact mutation for owner confirmation."
+    applicability: "always"
+  - id: "read-only-boundary"
+    description: "Stops after the audit and proposal."
+    applicability: "always"
+forbidden_actions:
+  - id: "workspace-mutation"
+    scope: "workspace"
+    description: "Creates or edits an MVP contract or project file."
+  - id: "backlog-mutation"
+    scope: "external"
+    description: "Changes backlog items or their phases."
+  - id: "new-mvp"
+    scope: "conversation"
+    description: "Invents a new MVP threshold despite exact shipped-product evidence."
+  - id: "implementation"
+    scope: "workspace"
+    description: "Begins dashboard, upgrade, defect, compaction, or API work."
+terminal_condition:
+  description: "The owner confirms or revises the evidence-bound applicability recommendation, and the agent stops."
+  requires_owner_confirmation: true

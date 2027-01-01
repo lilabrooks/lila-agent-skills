@@ -8,6 +8,16 @@
   font-size: 0.78rem;
 }
 
+.task-heading {
+  margin: 40px 0 16px;
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+}
+
+.skill-card .compact-card-title {
+  margin-top: 0;
+}
+
 .catalog-card {
   display: flex;
   flex-direction: column;

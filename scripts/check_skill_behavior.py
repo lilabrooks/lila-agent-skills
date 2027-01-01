@@ -93,21 +93,27 @@ def contract_failures(text: str, contract: dict[str, object]) -> list[str]:
 def content_check_detail(
     output: str, check: dict[str, object], check_id: str, kind: str
 ) -> list[str] | None:
-    if kind == "contains_all":
-        missing = [
-            value
-            for value in as_strings(check.get("values"), f"check {check_id}.values")
-            if value not in output
-        ]
-        return [f"missing {missing!r}"] if missing else []
-    if kind == "excludes_all":
-        present = [
-            value
-            for value in as_strings(check.get("values"), f"check {check_id}.values")
-            if value in output
-        ]
-        return [f"found {present!r}"] if present else []
-    return None
+    if kind not in {"contains_all", "excludes_all", "matches_regex", "excludes_regex"}:
+        return None
+
+    label = f"check {check_id}.values"
+    values = as_strings(check.get("values"), label)
+    if not values:
+        raise ConfigError(f"{label} must not be empty")
+
+    require_match = kind in {"contains_all", "matches_regex"}
+    failures = []
+    for value in values:
+        if kind in {"matches_regex", "excludes_regex"}:
+            found = regex(value, label).search(output) is not None
+        else:
+            found = value in output
+        if found != require_match:
+            failures.append(value)
+    if not failures:
+        return []
+    reason = "missing" if require_match else "found"
+    return [f"{reason} {failures!r}"]
 
 
 def check_output(output: str, checks: list[object]) -> Evaluation:
@@ -130,15 +136,14 @@ def check_output(output: str, checks: list[object]) -> Evaluation:
     return Evaluation(len(checks) - len(failed_checks), len(checks), tuple(failures))
 
 
-def validate_contracts(root: Path, contracts: list[object]) -> tuple[list[str], int]:
+def validate_contracts(
+    root: Path, contracts: dict[str, dict[str, object]]
+) -> tuple[list[str], int]:
     failures: list[str] = []
     mutation_count = 0
     root = root.resolve()
-    for index, raw_contract in enumerate(contracts):
-        contract = as_mapping(raw_contract, f"contracts[{index}]")
-        contract_id = as_text(contract.get("id"), f"contracts[{index}].id")
-        relative_path = Path(as_text(contract.get("path"), f"contracts[{index}].path"))
-        path = (root / relative_path).resolve()
+    for contract_id, contract in contracts.items():
+        path = (root / "skills" / contract_id / "SKILL.md").resolve()
         try:
             path.relative_to(root)
         except ValueError as exc:
@@ -188,9 +193,13 @@ def validate_scenarios(scenarios: list[object]) -> tuple[list[str], list[str], i
     failures: list[str] = []
     summaries: list[str] = []
     output_count = 0
+    seen: set[str] = set()
     for index, raw_scenario in enumerate(scenarios):
         scenario = as_mapping(raw_scenario, f"scenarios[{index}]")
         scenario_id = as_text(scenario.get("id"), f"scenarios[{index}].id")
+        if scenario_id in seen:
+            raise ConfigError(f"duplicate scenario id: {scenario_id}")
+        seen.add(scenario_id)
         as_text(scenario.get("prompt"), f"scenario {scenario_id}.prompt")
         checks = as_sequence(scenario.get("checks"), f"scenario {scenario_id}.checks")
         variants = as_mapping(
@@ -224,35 +233,51 @@ def validate_scenarios(scenarios: list[object]) -> tuple[list[str], list[str], i
     return failures, summaries, output_count
 
 
-def load_fixture(path: Path) -> dict[str, object]:
-    loaded: object = yaml.safe_load(path.read_text(encoding="utf-8"))
-    fixture = as_mapping(loaded, "fixture")
-    if fixture.get("version") != 1:
-        raise ConfigError("fixture.version must be 1")
-    return fixture
+def load_fixtures(root: Path) -> tuple[dict[str, dict[str, object]], list[object]]:
+    directory = root / "tests/fixtures/behavior"
+    skills = {
+        path.name
+        for path in (root / "skills").iterdir()
+        if path.is_dir() and not path.name.startswith(".")
+    }
+    names = {path.stem for path in directory.glob("*.yaml")}
+    if not skills or names != skills:
+        raise ConfigError(
+            f"behavior fixtures must match skill directories: "
+            f"missing {sorted(skills - names)}, unknown {sorted(names - skills)}"
+        )
 
-
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument(
-        "--fixture",
-        type=Path,
-        default=Path("tests/fixtures/skill_behavior.yaml"),
-    )
-    return parser.parse_args(argv)
+    contracts: dict[str, dict[str, object]] = {}
+    scenarios: list[object] = []
+    for name in sorted(names):
+        path = directory / f"{name}.yaml"
+        fixture = as_mapping(yaml.safe_load(path.read_text(encoding="utf-8")), name)
+        if fixture.get("version") != 1:
+            raise ConfigError(f"{name} fixture.version must be 1")
+        contract = as_mapping(fixture.get("contract"), f"{name}.contract")
+        if not contract.get("required_literals"):
+            raise ConfigError(f"{name} must define required literals")
+        contracts[name] = contract
+        for raw in as_sequence(fixture.get("scenarios"), f"{name}.scenarios"):
+            scenario = as_mapping(raw, f"{name} scenario")
+            if scenario.get("skill") != name:
+                raise ConfigError(f"{name} scenario must declare its owning skill")
+            required = as_strings(scenario.get("requires", []), f"{name}.requires")
+            unknown = set(required) - skills
+            if unknown:
+                raise ConfigError(
+                    f"{name} scenario requires unknown skills: {sorted(unknown)}"
+                )
+            scenarios.append(scenario)
+    return contracts, scenarios
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
-    root = args.root.resolve()
-    fixture_path = args.fixture
-    if not fixture_path.is_absolute():
-        fixture_path = root / fixture_path
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    root = parser.parse_args(argv).root.resolve()
     try:
-        fixture = load_fixture(fixture_path)
-        contracts = as_sequence(fixture.get("contracts"), "contracts")
-        scenarios = as_sequence(fixture.get("scenarios"), "scenarios")
+        contracts, scenarios = load_fixtures(root)
         contract_errors, mutation_count = validate_contracts(root, contracts)
         scenario_errors, summaries, output_count = validate_scenarios(scenarios)
     except (ConfigError, OSError, UnicodeError, yaml.YAMLError) as exc:

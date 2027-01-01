@@ -21,18 +21,46 @@ may point to supporting references, scripts, or assets.
 
 ## Skill inventory
 
+The [catalog](https://lilabrooks.github.io/lila-agent-skills/) follows `main`.
+For a fixed version, see the [tagged releases](https://github.com/lilabrooks/lila-agent-skills/releases).
+Each release contains the skills available at its tag.
+
+### Research and discovery
+
 | Skill | Purpose | Notes |
 | --- | --- | --- |
 | `agent-browser-research-triage` | Decide when public web research needs a browser. | Use `agent-browser` in an isolated, read-only session to screen sources or inspect interactive pages. Verify claims with sources you can cite. |
-| `architecture-decision-interview` | Choose a design that fits your project’s constraints and record why. | An architecture decision record (ADR) captures the alternatives, trade-offs, and reasons to revisit the choice. Implementation needs separate approval. |
-| `clean-git-branches` | See which local and remote branches are safe to delete, even after a squash merge. | Check for unmerged work and open pull requests. Verify deletions and check that the default branch matches its remote. |
-| `first-use-test` | Find where simulated first-time users get stuck on real interfaces. | Compare what users think happened with the actual result. Test recovery from errors and check what the next person sees in a shared task. |
-| `github-merge-pull-request` | Merge only the version of a pull request you reviewed. | Check approvals and CI, then stop if the latest commit changes. Queuing, bypassing checks, and deleting branches require separate approval. |
-| `github-publish-changes` | Commit and push only the changes you mean to share. | Verify exactly what’s staged. Pull requests, releases, and history rewrites require separate approval. |
-| `prepare-agent-compatible-repository` | Keep project rules consistent across Codex and Claude Code. | Put shared rules in `AGENTS.md` and import them in `CLAUDE.md`. Preserve intentional differences between the tools. |
 | `project-goal-interview` | Define or refine a project goal you can test. | Use concrete examples to agree on what to build first, how to measure success, and what’s out of scope. |
-| `verify-repository` | Check whether agents can work in a repository and what could block a commit or release. | Run the project’s checks and look for gaps in test coverage. Use the read-only audit script to spot setup problems. |
+
+### Architecture and planning
+
+| Skill | Purpose | Notes |
+| --- | --- | --- |
+| `architecture-decision-interview` | Choose a design that fits your project’s constraints and record why. | An architecture decision record (ADR) captures the alternatives, trade-offs, and reasons to revisit the choice. Implementation needs separate approval. |
+| `manage-mvp-contract` | Agree on a lasting definition of MVP completion and check the evidence. | Trace runtime inputs and verify any phase-tracked backlog before recording achievement. Use the goal interview for a first milestone alone. |
+
+### Repository preparation
+
+| Skill | Purpose | Notes |
+| --- | --- | --- |
+| `prepare-agent-compatible-repository` | Keep project rules consistent across Codex and Claude Code. | Put shared rules in `AGENTS.md` and import them in `CLAUDE.md`. Preserve intentional differences between the tools. |
 | `write-repository-readme` | Help new users understand your project and get it running. | Write or revise the README, verify the setup commands and links, and check how the page renders on desktop and mobile. |
+
+### Testing and verification
+
+| Skill | Purpose | Notes |
+| --- | --- | --- |
+| `first-use-test` | Find where simulated first-time users get stuck on real interfaces. | Compare what users think happened with the actual result. Test recovery from errors and check what the next person sees in a shared task. |
+| `verify-repository` | Check whether agents can work in a repository and what could block a commit or release. | Run the project’s checks and look for gaps in test coverage. Use the read-only audit script to spot setup problems. |
+
+### Git and GitHub
+
+| Skill | Purpose | Notes |
+| --- | --- | --- |
+| `github-publish-changes` | Commit and push only the changes you mean to share. | Verify exactly what’s staged. Pull requests, releases, and history rewrites require separate approval. |
+| `github-stacked-pull-requests` | Plan and recover dependent pull requests. | Identify native stacks and manual chains. Verify the child’s changes and get explicit permission before rewriting a remote branch. |
+| `github-merge-pull-request` | Merge only the version of a pull request you reviewed. | Check approvals and CI, then stop if the latest commit changes. Queuing, bypassing checks, and deleting branches require separate approval. |
+| `clean-git-branches` | See which local and remote branches are safe to delete, even after a squash merge. | Check for unmerged work and open pull requests. Verify deletions and check that the default branch matches its remote. |
 
 ## Agent compatibility
 
@@ -52,6 +80,14 @@ shared package shape. Invoke them with `$project-goal-interview` and
 `/architecture-decision-interview` in Claude Code. Their workflows live entirely
 in `SKILL.md`; optional `agents/openai.yaml` files change Codex presentation only.
 
+Invoke `$github-stacked-pull-requests` or `$manage-mvp-contract` explicitly
+in Codex. In Claude Code use `/github-stacked-pull-requests` or
+`/manage-mvp-contract`. The [stack workflow](skills/github-stacked-pull-requests/SKILL.md)
+coordinates separate publishing, merge and cleanup permissions. The
+[MVP validator](skills/manage-mvp-contract/scripts/validate_contract.py)
+checks a contract file. Verify product behavior, backlog status and owner
+approval separately.
+
 Invoke `$first-use-test` in Codex or `/first-use-test` in Claude Code. Keep the
 [design](skills/first-use-test/references/design.md),
 [session](skills/first-use-test/references/sessions.md), and
@@ -64,28 +100,30 @@ root [CLAUDE.md](CLAUDE.md) imports those instructions for Claude Code.
 
 ## Install a skill
 
-Use symlinks so installed skills always read the package tracked in this
-repository. Codex uses `~/.agents/skills/`; Claude Code uses
-`~/.claude/skills/`.
+From the repository root, run the command for your host. Replace
+`github-publish-changes` with any name in the [inventory](#skill-inventory).
 
-`agent-browser-research-triage` depends on the separate
-[`agent-browser`](https://github.com/vercel-labs/agent-browser) CLI. The skill
-checks for it and never installs or configures it automatically.
+```sh
+# Codex
+sh scripts/link-skill.sh codex github-publish-changes
 
-For example, from the repository root:
-
-```bash
-skill_name=github-publish-changes
-
-mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
-ln -s "$PWD/skills/$skill_name" "$HOME/.agents/skills/$skill_name"
-ln -s "$PWD/skills/$skill_name" "$HOME/.claude/skills/$skill_name"
+# Claude Code
+sh scripts/link-skill.sh claude github-publish-changes
 ```
 
-Check each destination before creating a link. Preserve or remove an existing
-installation deliberately so unique work is not overwritten. Legacy standalone
-copies under `~/.codex/skills/` are unsupported because they can drift from the
-packages checked in this repository.
+The [link script](scripts/link-skill.sh) creates a symlink in
+`~/.agents/skills/` for Codex or `~/.claude/skills/` for Claude Code.
+Running it again for the same checkout leaves the link in place. If another
+file, directory, or broken link occupies that name, the script stops.
+Inspect the existing installation and preserve any unique work before
+replacing it. Standalone copies in `~/.codex/skills/` can drift from this clone.
+
+The link follows your checkout, including uncommitted changes. If a skill
+is retired, check the link target before removing the obsolete link.
+
+`agent-browser-research-triage` requires the separate
+[`agent-browser`](https://github.com/vercel-labs/agent-browser) CLI. The skill
+checks for it and never installs or configures it automatically.
 
 ## Catalog site
 
@@ -144,7 +182,10 @@ skill packages do not use the repository's Python environment.
 - Keep one skill per directory under `skills/`.
 - Keep each directory name equal to the `name` in its `SKILL.md` frontmatter.
 - Preserve supporting files and executable modes.
-- Update this inventory when adding, renaming, or removing a skill.
+- Update this inventory, the [catalog](docs/index.html), and the matching
+  [behavior fixture](tests/fixtures/behavior/) together. Check related
+  handoffs and [live evals](evals/) when renaming or retiring a skill.
+  Git history preserves retired packages.
 - Keep bundled system skills, plugin caches, credentials, and generated
   validation artifacts out of this repository.
 - Use any Agent Skills validator supplied by the active host alongside

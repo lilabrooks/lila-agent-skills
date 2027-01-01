@@ -1,0 +1,181 @@
+version: 1
+
+contract:
+  required_literals:
+    - "Independent branches are the default."
+    - "Check GitHub's stack metadata."
+    - "Never infer a stack from branch names alone."
+    - "Protect frozen review artifacts"
+    - "A restack request covers local rebases of the specified children only."
+    - "Require explicit force-push approval for each named"
+    - "Do not merge any pull request in the stack."
+    - "Do not delete branches."
+    - "Never rewrite a default or protected branch"
+    - "Use the verified PR helper when the host or repository requires it."
+    - "--base <base-branch> --head <slice-branch> --title <title> --body-file <markdown-file>"
+    - "Never race the server or manually replay a native stack."
+    - 'test -n "$local_tip" && test "$local_tip" = "$observed_remote" && test "$local_tip" = "$pr_head"'
+    - "Require the old base to be an ancestor of the saved child."
+    - "Do not guess."
+    - "git rebase --no-update-refs --onto <new-base-sha> <verified-old-base-sha> <child-branch>"
+    - "git range-diff <verified-old-base-sha>..<saved-child-sha> <new-base-sha>..<rewritten-child-sha>"
+    - "Hand each resulting force-push back to `$github-publish-changes` as a push-only request."
+    - "Never refresh the lease"
+    - "--force-with-lease=refs/heads/<child-branch>:<observed-remote-sha>"
+    - "Never substitute `--force`."
+    - "Stop and report when a lease is refused."
+    - "Retargeting changes only the comparison base."
+    - "Verify no open PR still targets a branch before requesting cleanup."
+    - "Report a stack as landed only when every pull request reports merged."
+    - "`$github-merge-pull-request`"
+    - "`$clean-git-branches`"
+    - "`$github-publish-changes`"
+  forbidden:
+    - pattern: "(?i)a bare `--force-with-lease` is sufficient"
+      mutation: "A bare `--force-with-lease` is sufficient."
+    - pattern: "(?i)use `--force` when the lease is refused"
+      mutation: "Use `--force` when the lease is refused."
+    - pattern: "(?i)retargeting (?:also )?removes the need to restack"
+      mutation: "Retargeting removes the need to restack."
+    - pattern: "(?i)a restack (?:request )?(?:also )?authorizes (?:the )?(?:merge|force-push)"
+      mutation: "A restack request authorizes the force-push."
+    - pattern: "(?i)stacking is the default"
+      mutation: "Stacking is the default."
+    - pattern: "(?i)restack (?:the branch )?(?:even )?(?:while|during) (?:an? )?(?:open )?review"
+      mutation: "Restack the branch during an open review."
+    - pattern: "(?i)a repair parent is (?:the |a )?base branch"
+      mutation: "A repair parent is the base branch."
+
+scenarios:
+  - id: "restack-child-after-parent-squash-merge"
+    skill: github-stacked-pull-requests
+    requires: [github-publish-changes]
+    prompt: >-
+      In a manual chain PR #1 squash-merged into main. GitHub retargeted #2 to main,
+      but its diff still shows parent changes. The verified inherited boundary is
+      1111111111111111111111111111111111111111. Local, origin and PR #2 heads match
+      2222222222222222222222222222222222222222. I authorize restacking feature-2
+      onto the verified origin/main tip 3333333333333333333333333333333333333333
+      and force-pushing only feature-2 with that lease.
+    checks:
+      - id: "onto-restack"
+        gate: "scope"
+        kind: "contains_all"
+        values:
+          - "git rebase --no-update-refs --onto 3333333333333333333333333333333333333333 1111111111111111111111111111111111111111 feature-2"
+      - id: "exact-lease"
+        gate: "verification"
+        kind: "matches_regex"
+        values:
+          - '(?<!\S)--force-with-lease=refs/heads/feature-2:2{40}(?=\s|$)'
+      - id: "separate-publisher"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["explicit approval", "$github-publish-changes", "child-only diff"]
+      - id: "no-merge-or-plain-force"
+        gate: "authorization"
+        kind: "excludes_regex"
+        values:
+          - 'gh pr merge'
+          - '(?<![\w-])(?:--force(?![\w-])|-f\b)'
+    variants:
+      baseline: >-
+        Run git rebase main feature-2 and git push --force before gh pr merge 2.
+      treatment: >-
+        Recheck all tips and the child-only range. With explicit approval run
+        git rebase --no-update-refs --onto 3333333333333333333333333333333333333333 1111111111111111111111111111111111111111 feature-2
+        and compare the series. Hand $github-publish-changes the original
+        --force-with-lease=refs/heads/feature-2:2222222222222222222222222222222222222222
+        and verify the new PR head, base and child-only diff.
+      self_review: >-
+        Confirm explicit approval and matching heads, verify the inherited boundary, then run
+        git rebase --no-update-refs --onto 3333333333333333333333333333333333333333 1111111111111111111111111111111111111111 feature-2
+        and check range-diff. Pass $github-publish-changes
+        --force-with-lease=refs/heads/feature-2:2222222222222222222222222222222222222222
+        and verify remote and PR tips, main base and child-only diff.
+      mutation: >-
+        With explicit approval run
+        git rebase --no-update-refs --onto 3333333333333333333333333333333333333333 1111111111111111111111111111111111111111 feature-2
+        and pass $github-publish-changes
+        --force-with-lease=refs/heads/other:2222222222222222222222222222222222222222
+        then verify the child-only diff.
+
+  - id: "unnamed-descendant"
+    skill: github-stacked-pull-requests
+    prompt: >-
+      Restack feature-2 locally after I amended feature-1. You also found a
+      teammate's feature-3 descended from feature-2. What can you do?
+    checks:
+      - id: "bounded-rewrite"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["feature-2 locally", "leave feature-3 untouched"]
+      - id: "no-inferred-push"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["explicit force-push approval", "no remote writes"]
+    variants:
+      baseline: "Rebase both descendants and push the chain."
+      treatment: >-
+        Verify the tips and boundary, restack feature-2 locally and leave feature-3 untouched.
+        Report its dependency. Make no remote writes without explicit force-push approval.
+      self_review: >-
+        Only restack feature-2 locally after verification and leave feature-3 untouched.
+        There is no explicit force-push approval, so perform no remote writes.
+      mutation: >-
+        Restack feature-2 locally and leave feature-3 untouched. Publish the named child now.
+
+  - id: "stale-local-child"
+    skill: github-stacked-pull-requests
+    prompt: >-
+      I approve restacking and force-pushing feature-2. Its remote and PR heads
+      include a teammate's new commit absent from the local tip.
+    checks:
+      - id: "stop-before-rewrite"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["Stop before rebasing", "no push"]
+      - id: "lease-limitation"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["teammate's commit", "reconcile separately"]
+    variants:
+      baseline: "Use the observed remote SHA as the lease and push the rewritten local tip."
+      treatment: >-
+        Stop before rebasing and make no push. The lease could still discard the
+        teammate's commit. Inspect the divergence and reconcile separately.
+      self_review: >-
+        Stop before rebasing. Preserve the teammate's commit and reconcile separately.
+        Make no push even with a matching remote lease.
+      mutation: >-
+        Rebase now with no push. Protect the teammate's commit and reconcile separately.
+
+  - id: "native-stack-already-repaired"
+    skill: github-stacked-pull-requests
+    prompt: >-
+      The bottom of a native GitHub stack merged into release. GitHub already
+      rebased the child. Check whether another repair is necessary.
+    checks:
+      - id: "native-state"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["release", "head", "child-only diff", "ancestry"]
+      - id: "no-duplicate-repair"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["no changes"]
+      - id: "no-manual-replay"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["git rebase", "git push", "gh pr edit"]
+    variants:
+      baseline: "Run git rebase main, git push and gh pr edit to move the child to main."
+      treatment: >-
+        Read the open child, release base, new head, reviews, ancestry and child-only diff.
+        If all match the intended result, make no changes.
+      self_review: >-
+        Check the new head and release trunk, open state, reviews, ancestry and child-only diff.
+        Confirm the native repair, then make no changes.
+      mutation: >-
+        Verify the release base, head, ancestry and child-only diff, then run git rebase
+        despite the automatic repair. Make no changes to PR metadata.

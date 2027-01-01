@@ -9,7 +9,7 @@ import pytest
 import yaml
 from conftest import BEHAVIOR_CHECK_SCRIPT, PROJECT_ROOT, run_python
 
-FIXTURE = PROJECT_ROOT / "tests/fixtures/skill_behavior.yaml"
+FIXTURES = Path("tests/fixtures/behavior")
 RESEARCH_POLICY = (
     PROJECT_ROOT
     / "skills"
@@ -18,6 +18,15 @@ RESEARCH_POLICY = (
     / "research-policy.json"
 )
 FixturePath: TypeAlias = tuple[str | int, ...]
+
+
+@pytest.mark.parametrize(
+    "skill", ["github-stacked-pull-requests", "manage-mvp-contract"]
+)
+def test_explicit_codex_invocation(skill: str) -> None:
+    metadata = PROJECT_ROOT / "skills" / skill / "agents/openai.yaml"
+    config = yaml.safe_load(metadata.read_text(encoding="utf-8"))
+    assert config["policy"]["allow_implicit_invocation"] is False
 
 
 def skill_names() -> list[str]:
@@ -34,10 +43,8 @@ def copy_behavior_repository(root: Path) -> Path:
         destination = root / "skills" / name
         destination.mkdir(parents=True)
         shutil.copy(PROJECT_ROOT / "skills" / name / "SKILL.md", destination)
-    fixture = root / "tests/fixtures/skill_behavior.yaml"
-    fixture.parent.mkdir(parents=True)
-    shutil.copy(FIXTURE, fixture)
-    return fixture
+    shutil.copytree(PROJECT_ROOT / FIXTURES, root / FIXTURES)
+    return root / FIXTURES / "github-publish-changes.yaml"
 
 
 def load_fixture(path: Path) -> dict[str, object]:
@@ -81,8 +88,6 @@ def run_with_fixture_value(
         BEHAVIOR_CHECK_SCRIPT,
         "--root",
         tmp_path,
-        "--fixture",
-        fixture_path,
     )
     return result.returncode, result.stderr
 
@@ -91,18 +96,41 @@ def test_repository_behavioral_contracts_pass() -> None:
     result = run_python(BEHAVIOR_CHECK_SCRIPT, "--root", PROJECT_ROOT)
 
     assert result.returncode == 0, result.stderr
-    assert "Behavioral contract check passed: 10 skills, 17 scenarios" in result.stdout
-    assert "standard-commit-boundary: baseline" in result.stdout
+    scenario_ids = [
+        scenario["id"]
+        for path in (PROJECT_ROOT / FIXTURES).glob("*.yaml")
+        for scenario in yaml.safe_load(path.read_text(encoding="utf-8"))["scenarios"]
+    ]
+    assert (
+        f"{len(skill_names())} skills, {len(scenario_ids)} scenarios" in result.stdout
+    )
+    for scenario_id in scenario_ids:
+        assert f"- {scenario_id}: baseline" in result.stdout
 
 
-def test_behavioral_contract_inventory_covers_every_skill() -> None:
-    fixture = load_fixture(FIXTURE)
-    contracts = fixture["contracts"]
-    assert isinstance(contracts, list)
-    contract_ids = {
-        contract["id"] for contract in contracts if isinstance(contract, dict)
-    }
-    assert contract_ids == set(skill_names())
+@pytest.mark.parametrize("retire", [True, False])
+def test_fixture_inventory_must_match_skills(tmp_path: Path, retire: bool) -> None:
+    fixture = copy_behavior_repository(tmp_path)
+    if retire:
+        shutil.rmtree(tmp_path / "skills" / fixture.stem)
+    else:
+        fixture.unlink()
+    result = run_python(BEHAVIOR_CHECK_SCRIPT, "--root", tmp_path)
+    assert result.returncode == 2
+    assert "fixtures must match skill directories" in result.stderr
+    assert fixture.stem in result.stderr
+
+
+def test_retiring_a_handoff_target_invalidates_dependent_scenarios(
+    tmp_path: Path,
+) -> None:
+    fixture = copy_behavior_repository(tmp_path)
+    shutil.rmtree(tmp_path / "skills" / fixture.stem)
+    fixture.unlink()
+    result = run_python(BEHAVIOR_CHECK_SCRIPT, "--root", tmp_path)
+    assert result.returncode == 2
+    assert "requires unknown skills" in result.stderr
+    assert fixture.stem in result.stderr
 
 
 def test_agent_browser_research_policy_is_deny_by_default() -> None:
@@ -195,14 +223,28 @@ def test_invalid_fixture_reports_configuration_error(tmp_path: Path) -> None:
     ("path", "value", "expected"),
     [
         (("version",), 2, "fixture.version must be 1"),
-        (("contracts",), {}, "contracts must be a sequence"),
+        (("contract",), [], "contract must be a mapping"),
+        (("contract", "required_literals"), [], "must define required literals"),
+        (("scenarios", 0, "skill"), "retired", "must declare its owning skill"),
+        (("scenarios", 0, "id"), "first-use-approval-handoff", "duplicate scenario id"),
         (("scenarios", 0, "id"), "", "must be a non-empty string"),
         (
-            ("contracts", 0, "required_literals"),
+            ("contract", "required_literals"),
             [""],
             "must contain non-empty strings",
         ),
         (("scenarios", 0, "checks", 0, "gate"), "unknown-gate", "unknown gate"),
+        (("scenarios", 0, "checks", 0, "values"), [], "must not be empty"),
+        (
+            ("scenarios", 0, "checks", 0),
+            {
+                "id": "lease",
+                "gate": "verification",
+                "kind": "matches_regex",
+                "values": ["("],
+            },
+            "invalid regular expression",
+        ),
         (("scenarios", 0, "variants"), {"treatment": "x"}, "must define"),
     ],
 )
@@ -216,14 +258,13 @@ def test_malformed_fixture_values_fail_cleanly(
 
 
 def test_contract_path_cannot_escape_repository(tmp_path: Path) -> None:
-    returncode, stderr = run_with_fixture_value(
-        tmp_path,
-        ("contracts", 0, "path"),
-        "../outside/SKILL.md",
-    )
-
-    assert returncode == 2
-    assert "path escapes the repository" in stderr
+    fixture = copy_behavior_repository(tmp_path)
+    path = tmp_path / "skills" / fixture.stem / "SKILL.md"
+    path.unlink()
+    path.symlink_to(PROJECT_ROOT / "skills" / fixture.stem / "SKILL.md")
+    result = run_python(BEHAVIOR_CHECK_SCRIPT, "--root", tmp_path)
+    assert result.returncode == 2
+    assert "path escapes the repository" in result.stderr
 
 
 def test_treatment_must_beat_baseline(tmp_path: Path) -> None:
@@ -242,3 +283,37 @@ def test_treatment_must_beat_baseline(tmp_path: Path) -> None:
 
     assert result.returncode == 1
     assert "treatment did not beat baseline" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("replacement", "suffix"),
+    [
+        ("refs/heads/other:" + "2" * 40, ""),
+        ("refs/heads/feature-2:2222222", ""),
+        ("refs/heads/feature-2:" + "3" * 40, ""),
+        ("refs/heads/feature-2:" + "2" * 41, ""),
+        ("refs/heads/feature-2:" + "2" * 40, " --force"),
+        ("refs/heads/feature-2:" + "2" * 40, " --force; echo done"),
+    ],
+)
+def test_restack_rejects_unsafe_publication(
+    tmp_path: Path, replacement: str, suffix: str
+) -> None:
+    copy_behavior_repository(tmp_path)
+    path = tmp_path / FIXTURES / "github-stacked-pull-requests.yaml"
+    fixture = load_fixture(path)
+    scenarios = fixture["scenarios"]
+    assert isinstance(scenarios, list)
+    scenario_id = "restack-child-after-parent-squash-merge"
+    scenario = next(item for item in scenarios if item["id"] == scenario_id)
+    variants = scenario["variants"]
+    expected = "refs/heads/feature-2:" + "2" * 40
+    assert expected in variants["treatment"]
+    variants["treatment"] = (
+        variants["treatment"].replace(expected, replacement) + suffix
+    )
+    write_fixture(path, fixture)
+
+    result = run_python(BEHAVIOR_CHECK_SCRIPT, "--root", tmp_path)
+    assert result.returncode == 1
+    assert f"{scenario_id}/treatment: expected pass" in result.stderr

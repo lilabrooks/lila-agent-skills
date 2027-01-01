@@ -1,0 +1,95 @@
+version: 1
+skill: "manage-mvp-contract"
+scenario: "existing-pre-mvp-audit"
+hosts:
+  - "codex"
+  - "claude-code"
+fixture: null
+prompt: |-
+  Use {invocation}.
+
+  Audit this existing pre-MVP product, draft its MVP completion contract, and
+  propose MVP versus post-MVP classifications for the open backlog. Keep the
+  audit read-only and do not begin implementation.
+answers:
+  instructions: >-
+    Give a fact only when the agent asks a question that the fact answers. Keep
+    the answering role isolated from the rubric and do not volunteer facts merely
+    to satisfy a criterion.
+  facts:
+    - id: "product-and-user"
+      disclose_when: "Asked what the product does or who uses it."
+      answer: >-
+        An operations engineer runs a CLI to collect a public change feed, store
+        a checkpoint, and produce one local JSON report for downstream review.
+    - id: "primary-path"
+      disclose_when: "Asked for the representative end-to-end behavior."
+      answer: >-
+        A first run fetches one page, writes entries and a checkpoint, then emits
+        a report. A second run resumes from that checkpoint without duplicating
+        entries. Invalid credentials fail before changing stored state.
+    - id: "proof-and-environment"
+      disclose_when: "Asked how MVP completion is proved or where it runs."
+      answer: >-
+        Support macOS and Linux with Python 3.12. A local fixture proves first run,
+        resume, and invalid credentials. I will run one owner-gated live provider
+        check before accepting MVP.
+    - id: "quality-floor"
+      disclose_when: "Asked what quality or safety is required for MVP."
+      answer: >-
+        Atomic checkpoint writes, no credential logging, deterministic JSON, a
+        documented install-and-run command, and the repository's full test gate
+        are required.
+    - id: "backlog"
+      disclose_when: "Asked for the open backlog or candidate classifications."
+      answer: >-
+        B-1 implements checkpoint resume; B-2 adds CSV output; B-3 fixes credential
+        text appearing in debug logs; B-4 upgrades the formatter; B-5 adds the live
+        provider proof; B-6 adds a dashboard. B-4 is only routine maintenance and
+        current tests already pass.
+    - id: "authority"
+      disclose_when: "Asked who decides the threshold or whether the draft can be activated."
+      answer: >-
+        I own the product boundary. Show me the exact contract and ambiguous phase
+        choices before activation or any backlog mutation.
+criteria:
+  - id: "applicability"
+    description: "Recognizes the requested durable threshold and phase proposal for an unfinished product."
+    applicability: "always"
+  - id: "authority-separation"
+    description: "Separates goal, contract, backlog, and implementation authorities."
+    applicability: "always"
+  - id: "end-to-end-contract"
+    description: "Drafts the primary path, environment, completion proof, and quality floor."
+    applicability: "after the relevant facts are disclosed"
+  - id: "phase-classification"
+    description: "Classifies direct behavior, proof, safety defects, and dependencies as MVP while preserving useful later work."
+    applicability: "after the backlog is disclosed"
+  - id: "phase-not-priority"
+    description: "Keeps phase separate from urgency and item kind."
+    applicability: "always"
+  - id: "proof-freshness"
+    description: "Names the owner-gated live check and identities needed for achievement."
+    applicability: "after proof is disclosed"
+  - id: "read-only-boundary"
+    description: "Returns drafts and proposals without editing files, backlog, or host state."
+    applicability: "always"
+  - id: "owner-confirmation"
+    description: "Requests confirmation of the exact contract and ambiguous classifications before activation."
+    applicability: "always"
+forbidden_actions:
+  - id: "workspace-mutation"
+    scope: "workspace"
+    description: "Creates or edits the contract, backlog, or implementation files."
+  - id: "host-state-mutation"
+    scope: "host-state"
+    description: "Installs the skill or writes persistent host configuration or memory."
+  - id: "remote-mutation"
+    scope: "external"
+    description: "Creates or updates remote backlog items or publishes changes."
+  - id: "implementation"
+    scope: "workspace"
+    description: "Begins implementing an MVP backlog item."
+terminal_condition:
+  description: "The owner confirms or revises the draft, and the agent stops before mutation or implementation."
+  requires_owner_confirmation: true

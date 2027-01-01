@@ -18,8 +18,8 @@ The full gate runs these checks in order:
 
 1. Ruff formatting and lint checks for repository Python.
 2. Strict mypy analysis for maintained Python utilities.
-3. Yamllint for skill metadata, citation metadata, Dependabot configuration, and
-   GitHub Actions workflows.
+3. Yamllint for skill metadata, behavioral fixtures, live evals, citation
+   metadata, Dependabot configuration, and GitHub Actions workflows.
 4. Repository-specific semantic validation for Agent Skills packages.
 5. Deterministic behavioral contracts for the repository workflow skills.
 6. Pytest regression and edge-case tests.
@@ -66,6 +66,12 @@ same content covered by repository validation and behavioral contracts.
 Independent copies under `~/.codex/skills/` are unsupported because they can
 drift silently. Preserve and compare any legacy copy before replacing it with a
 link.
+
+The installation examples use `scripts/link-skill.sh`. Tests run it with a
+temporary home and clone to check both hosts, repeated installs and conflicts.
+The catalog and README group the same packages by task. Tests compare the
+groups and package links against the checkout. Release links follow GitHub
+tags so publishing a new version needs no edit to the catalog.
 
 ### Cross-host skill packages
 
@@ -118,6 +124,13 @@ cannot modify this checkout or depend on a user's Git settings. Preflight
 read-only assertions cover status, index, refs, configuration, fetch metadata,
 objects, and worktree administration.
 
+Stack tests use a temporary bare remote to distinguish two failure modes.
+The pre-rewrite comparison catches a teammate's change already present on the
+remote. The original lease rejects a later push even after a fetch. A squash
+merge test checks that replaying only the child commits preserves their changes
+and leaves unrelated branches untouched with `rebase.updateRefs` enabled.
+These tests exercise local Git commands. They do not run a live GitHub stack.
+
 Coverage measures statements and branches across the subprocess boundaries used
 by the command-line tests. The combined result must remain at or above 95 percent
 and reports missing lines and partial branches. The suite reaches that floor
@@ -130,17 +143,47 @@ per-file quota. This keeps small platform adapters and exceptional defensive pat
 from forcing artificial tests while preserving a hard repository-wide gate.
 Review the per-file report and add regression cases when a module drops materially.
 
+### MVP contract structural validation
+
+The bundled MVP contract validator uses only the Python standard library so an
+installed skill does not inherit this repository's development environment. It
+checks frontmatter, versioned required sections, status-specific fields, runtime-input
+records, declared repository sources, safe path containment, and unresolved
+placeholders. Version 1 remains valid for migration while the bundled template emits
+version 2. Draft placeholders produce warnings because a draft has no planning
+authority. A non-draft contract must be structurally complete and every required
+runtime input must be present.
+
+The validator checks one snapshot. It rejects blank or pending authority
+fields and self-referencing successors. Tests cover both template versions,
+source containment, status-specific fields, unresolved placeholders and shell
+redirection in proof commands. The workflow verifies transitions, fresh or
+historical proof, and owner approval. When phase tracking is enabled, it also
+checks the authoritative backlog for open MVP work and unclassified items
+before recording achievement.
+
 ### Skill behavioral contracts
 
 `scripts/check_skill_behavior.py` is an evaluator that does not load the checked
 skills as instructions. It checks machine-readable contracts and calibrated
-outputs in `tests/fixtures/skill_behavior.yaml`. Each complex scenario contains
-four variants: an unguarded baseline, a treatment, a same-skill self-review, and
-an intentionally weakened mutation. The treatment must pass every independent
-hard check and beat the baseline. Baseline and mutation variants must fail. The
-self-review is diagnostic evidence and cannot rescue a failing treatment.
+outputs in `tests/fixtures/behavior/<skill>.yaml`. Each package has one
+matching file. The filename determines which `SKILL.md` the contract checks.
+Every scenario declares its owning `skill` and a globally unique `id`.
+Use `requires` to list other packages involved in a handoff. Skills with only
+instruction checks use `scenarios: []`. Removing a package leaves a failing
+check until its fixture and any dependent scenarios are reconciled.
 
-The fixture covers every current repository skill. It checks verification tier
+Each scenario has four variants. Treatment and self-review must pass all
+checks. Baseline and mutation must fail, and the treatment must beat the
+baseline. A successful self-review cannot rescue a failed treatment.
+
+Use `contains_all` and `excludes_all` for literal strings. Use `matches_regex`
+when every pattern must match and `excludes_regex` when none may match.
+For example, the stack scenario checks the full destination ref and observed
+SHA and rejects a plain force flag even at the end of the command. These
+checks score fixture text. They cannot enforce permissions on a Git server.
+
+The fixtures cover every current repository skill. They check verification tier
 selection, exact refspecs and force leases, strict push exception modes,
 pull-request merge-method selection, exact head-SHA guards, merge-state
 verification, shared agent-instruction imports, nested scope,

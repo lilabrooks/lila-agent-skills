@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ten skills guide Claude Code and OpenAI Codex on what to ask, how to weigh engineering trade-offs, and what to verify before shipping code.">
+  <meta name="description" content="Guide Claude Code and OpenAI Codex on what to ask, how to weigh engineering trade-offs, and what to verify before shipping code.">
   <meta name="author" content="Lila Brooks">
   <meta property="og:title" content="Agent skills for Claude Code and OpenAI Codex · Lila Brooks">
-  <meta property="og:description" content="Ten skills to help Claude Code and OpenAI Codex compare designs, test interfaces with simulated first-time users, and check changes before a commit.">
+  <meta property="og:description" content="Help Claude Code and OpenAI Codex compare designs, test interfaces with simulated first-time users, and check changes before a commit.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://lilabrooks.github.io/lila-agent-skills/">
   <title>Agent skills for Claude Code and OpenAI Codex · Lila Brooks</title>
@@ -38,7 +38,7 @@
   <main id="content">
     <div class="compact-hero compact-shell">
       <div>
-        <p class="compact-eyebrow">10 agent skills · latest release v0.2.0</p>
+        <p class="compact-eyebrow">Agent skills · main branch</p>
         <h1 class="compact-title">Guide the choices <em>your agent makes.</em></h1>
         <div class="compact-actions">
           <a class="compact-button compact-button-primary" href="#skills">Browse the skills</a>
@@ -57,69 +57,82 @@
           <p class="compact-eyebrow">Skill catalog</p>
           <div>
             <h2 class="compact-section-title">Choose a skill by task.</h2>
-            <p class="compact-section-copy">Each skill installs separately. Open its <code>SKILL.md</code> to see when to use it, which decisions need your input, and how to check the result.</p>
+            <p class="compact-section-copy">Each skill installs separately. This catalog follows <code>main</code>. For a fixed snapshot, browse the <a href="https://github.com/lilabrooks/lila-agent-skills/releases">tagged releases</a>.</p>
           </div>
         </div>
+        <h3 class="task-heading">Research and discovery</h3>
         <div class="compact-grid">
           <article class="compact-card catalog-card skill-card">
-            <span class="compact-tag">Research</span>
-            <h3 class="compact-card-title"><code>agent-browser-research-triage</code></h3>
+            <h4 class="compact-card-title"><code>agent-browser-research-triage</code></h4>
             <p>Decide when public web research needs a browser. Use <code>agent-browser</code> to screen sources or inspect interactive pages.</p>
             <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/agent-browser-research-triage/SKILL.md">Read SKILL.md</a></p>
           </article>
           <article class="compact-card catalog-card skill-card">
-            <span class="compact-tag">Architecture</span>
-            <h3 class="compact-card-title"><code>architecture-decision-interview</code></h3>
+            <h4 class="compact-card-title"><code>project-goal-interview</code></h4>
+            <p>Define or refine a project goal you can test. Use concrete examples to decide what to build first and how you’ll know it works.</p>
+            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/project-goal-interview/SKILL.md">Read SKILL.md</a></p>
+          </article>
+        </div>
+        <h3 class="task-heading">Architecture and planning</h3>
+        <div class="compact-grid">
+          <article class="compact-card catalog-card skill-card">
+            <h4 class="compact-card-title"><code>architecture-decision-interview</code></h4>
             <p>Compare designs against your project’s constraints. Write an architecture decision record that explains why you chose one and when to revisit it.</p>
             <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/architecture-decision-interview/SKILL.md">Read SKILL.md</a></p>
           </article>
           <article class="compact-card catalog-card skill-card">
-            <span class="compact-tag">Git</span>
-            <h3 class="compact-card-title"><code>clean-git-branches</code></h3>
-            <p>See which local and remote branches are safe to delete, even after a squash merge. Check for unmerged work and open pull requests.</p>
-            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/clean-git-branches/SKILL.md">Read SKILL.md</a></p>
+            <h4 class="compact-card-title"><code>manage-mvp-contract</code></h4>
+            <p>Record what counts as a working MVP, classify backlog items against it, and check the evidence before declaring completion.</p>
+            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/manage-mvp-contract/SKILL.md">Read SKILL.md</a></p>
           </article>
+        </div>
+        <h3 class="task-heading">Repository preparation</h3>
+        <div class="compact-grid">
           <article class="compact-card catalog-card skill-card">
-            <span class="compact-tag">Usability</span>
-            <h3 class="compact-card-title"><code>first-use-test</code></h3>
-            <p>Test real interfaces with simulated first-time users. Compare what they think happened with the actual result, including what the next person sees in a shared task.</p>
-            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/first-use-test/SKILL.md">Read SKILL.md</a></p>
-          </article>
-          <article class="compact-card catalog-card skill-card">
-            <span class="compact-tag">GitHub</span>
-            <h3 class="compact-card-title"><code>github-merge-pull-request</code></h3>
-            <p>Merge the exact version of a pull request you reviewed. Check approvals and tests, then stop if someone pushes another commit.</p>
-            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/github-merge-pull-request/SKILL.md">Read SKILL.md</a></p>
-          </article>
-          <article class="compact-card catalog-card skill-card">
-            <span class="compact-tag">GitHub</span>
-            <h3 class="compact-card-title"><code>github-publish-changes</code></h3>
-            <p>Commit and push only the changes you meant to share, even when the same file contains unrelated edits.</p>
-            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/github-publish-changes/SKILL.md">Read SKILL.md</a></p>
-          </article>
-          <article class="compact-card catalog-card skill-card">
-            <span class="compact-tag">Repository setup</span>
-            <h3 class="compact-card-title"><code>prepare-agent-compatible-repository</code></h3>
+            <h4 class="compact-card-title"><code>prepare-agent-compatible-repository</code></h4>
             <p>Keep project rules consistent across Codex and Claude Code. Resolve conflicts between <code>AGENTS.md</code>, <code>CLAUDE.md</code>, and each tool’s settings.</p>
             <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/prepare-agent-compatible-repository/SKILL.md">Read SKILL.md</a></p>
           </article>
           <article class="compact-card catalog-card skill-card">
-            <span class="compact-tag">Planning</span>
-            <h3 class="compact-card-title"><code>project-goal-interview</code></h3>
-            <p>Define or refine a project goal you can test. Use concrete examples to decide what to build first and how you’ll know it works.</p>
-            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/project-goal-interview/SKILL.md">Read SKILL.md</a></p>
+            <h4 class="compact-card-title"><code>write-repository-readme</code></h4>
+            <p>Help new users understand your project and get it running. Write or revise the README and verify the setup steps, commands, and links.</p>
+            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/write-repository-readme/SKILL.md">Read SKILL.md</a></p>
+          </article>
+        </div>
+        <h3 class="task-heading">Testing and verification</h3>
+        <div class="compact-grid">
+          <article class="compact-card catalog-card skill-card">
+            <h4 class="compact-card-title"><code>first-use-test</code></h4>
+            <p>Test real interfaces with simulated first-time users. Compare what they think happened with the actual result, including what the next person sees in a shared task.</p>
+            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/first-use-test/SKILL.md">Read SKILL.md</a></p>
           </article>
           <article class="compact-card catalog-card skill-card">
-            <span class="compact-tag">Quality</span>
-            <h3 class="compact-card-title"><code>verify-repository</code></h3>
+            <h4 class="compact-card-title"><code>verify-repository</code></h4>
             <p>Check whether agents can work in a repository and what could block a commit or release. Investigate setup problems, failed checks, and gaps in test coverage.</p>
             <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/verify-repository/SKILL.md">Read SKILL.md</a></p>
           </article>
+        </div>
+        <h3 class="task-heading">Git and GitHub</h3>
+        <div class="compact-grid">
           <article class="compact-card catalog-card skill-card">
-            <span class="compact-tag">Documentation</span>
-            <h3 class="compact-card-title"><code>write-repository-readme</code></h3>
-            <p>Help new users understand your project and get it running. Write or revise the README and verify the setup steps, commands, and links.</p>
-            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/write-repository-readme/SKILL.md">Read SKILL.md</a></p>
+            <h4 class="compact-card-title"><code>github-publish-changes</code></h4>
+            <p>Commit and push only the changes you meant to share, even when the same file contains unrelated edits.</p>
+            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/github-publish-changes/SKILL.md">Read SKILL.md</a></p>
+          </article>
+          <article class="compact-card catalog-card skill-card">
+            <h4 class="compact-card-title"><code>github-stacked-pull-requests</code></h4>
+            <p>Plan dependent pull requests and recover a native stack or manual chain when a parent changes. Check for work at risk before rewriting a branch.</p>
+            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/github-stacked-pull-requests/SKILL.md">Read SKILL.md</a></p>
+          </article>
+          <article class="compact-card catalog-card skill-card">
+            <h4 class="compact-card-title"><code>github-merge-pull-request</code></h4>
+            <p>Merge the exact version of a pull request you reviewed. Check approvals and tests, then stop if someone pushes another commit.</p>
+            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/github-merge-pull-request/SKILL.md">Read SKILL.md</a></p>
+          </article>
+          <article class="compact-card catalog-card skill-card">
+            <h4 class="compact-card-title"><code>clean-git-branches</code></h4>
+            <p>See which local and remote branches are safe to delete, even after a squash merge. Check for unmerged work and open pull requests.</p>
+            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/skills/clean-git-branches/SKILL.md">Read SKILL.md</a></p>
           </article>
         </div>
       </div>
@@ -131,23 +144,19 @@
           <p class="compact-eyebrow">Install</p>
           <div>
             <h2 class="compact-section-title">Link one package from a local clone.</h2>
-            <p class="compact-section-copy">Choose a skill, run the matching example from the repository root, and check the destination before creating the link. The <a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/README.md#install-a-skill">README has the full installation notes</a>.</p>
+            <p class="compact-section-copy">Run the command for your host from the repository root. Substitute the skill you want. The script leaves existing installations untouched. The <a href="https://github.com/lilabrooks/lila-agent-skills/blob/main/README.md#install-a-skill">README has the full installation notes</a>.</p>
           </div>
         </div>
         <div class="compact-grid install-grid">
           <article class="compact-card install-card">
             <span class="compact-tag">Codex</span>
             <h3 class="compact-card-title"><code>~/.agents/skills/</code></h3>
-            <pre><code class="language-shell">skill_name=github-publish-changes
-mkdir -p "$HOME/.agents/skills"
-ln -s "$PWD/skills/$skill_name" "$HOME/.agents/skills/$skill_name"</code></pre>
+            <pre><code class="language-shell">sh scripts/link-skill.sh codex github-publish-changes</code></pre>
           </article>
           <article class="compact-card install-card">
             <span class="compact-tag">Claude Code</span>
             <h3 class="compact-card-title"><code>~/.claude/skills/</code></h3>
-            <pre><code class="language-shell">skill_name=github-publish-changes
-mkdir -p "$HOME/.claude/skills"
-ln -s "$PWD/skills/$skill_name" "$HOME/.claude/skills/$skill_name"</code></pre>
+            <pre><code class="language-shell">sh scripts/link-skill.sh claude github-publish-changes</code></pre>
           </article>
         </div>
       </div>
@@ -158,16 +167,16 @@ ln -s "$PWD/skills/$skill_name" "$HOME/.claude/skills/$skill_name"</code></pre>
         <div class="compact-section-head">
           <p class="compact-eyebrow">Project</p>
           <div>
-            <h2 class="compact-section-title">Source, release, and terms.</h2>
+            <h2 class="compact-section-title">Source, releases, and terms.</h2>
             <p class="compact-section-copy">Project details stay in GitHub so this page remains a small catalog.</p>
           </div>
         </div>
         <div class="compact-grid project-grid">
           <article class="compact-card catalog-card">
-            <span class="compact-tag">Current release</span>
-            <h3 class="compact-card-title">v0.2.0</h3>
-            <p>Published July 22, 2026. Read the release notes or check the complete release history.</p>
-            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/releases/tag/v0.2.0">Release notes</a><a href="https://github.com/lilabrooks/lila-agent-skills/releases">All releases</a></p>
+            <span class="compact-tag">Releases</span>
+            <h3 class="compact-card-title">Tagged versions</h3>
+            <p>Each release includes the skills available at that tag. Newer skills on <code>main</code> may be missing from a release.</p>
+            <p class="catalog-card-links"><a href="https://github.com/lilabrooks/lila-agent-skills/releases/latest">Latest release</a><a href="https://github.com/lilabrooks/lila-agent-skills/releases">All releases</a></p>
           </article>
           <article class="compact-card catalog-card">
             <span class="compact-tag">Compatibility</span>

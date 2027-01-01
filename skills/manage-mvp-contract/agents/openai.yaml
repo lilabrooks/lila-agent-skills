@@ -1,0 +1,7 @@
+interface:
+  display_name: "Manage MVP Contract"
+  short_description: "Audit or define an owner-approved MVP threshold"
+  default_prompt: "Use $manage-mvp-contract to draft or audit this project's MVP completion contract and identify the first evidence gap. Keep the review read-only."
+
+policy:
+  allow_implicit_invocation: false

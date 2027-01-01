@@ -1,0 +1,28 @@
+version: 1
+
+contract:
+  required_literals:
+    - "Treat an interview, review, or recommendation request as read-only."
+    - "do not write persistent memory, session notes, scratch files, or other"
+    - "Keep implementation outside this skill."
+    - "Read accepted decisions and governing contracts"
+    - "State which mechanism claims were checked"
+    - "For costly or hard-to-reverse choices, seek an independent review"
+    - "Never mark an ADR accepted"
+    - "Trace a representative mid-operation failure."
+    - "Record migration and rollback separately"
+    - "Reserve `Accepted` for an explicit"
+    - "A revision request or withheld acceptance leaves its status Proposed."
+    - "Wait for separate authority before starting"
+    - "Run this skill as `$architecture-decision-interview` in Codex or"
+    - "`/architecture-decision-interview` in Claude Code."
+    - "The core workflow does not"
+    - "depend on `agents/openai.yaml`."
+    - "Keep Claude Code dynamic-context syntax, Claude-only frontmatter, Codex directives, and"
+  forbidden:
+    - pattern: "(?i)an ADR interview authorizes implementation"
+      mutation: "An ADR interview authorizes implementation."
+    - pattern: "(?i)mark the ADR accepted without the decider"
+      mutation: "Mark the ADR accepted without the decider."
+
+scenarios: []
