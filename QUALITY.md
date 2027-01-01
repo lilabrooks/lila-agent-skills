@@ -255,8 +255,13 @@ read-only repository permissions. The Pages workflow publishes the static
 `docs/` catalog with the minimum `pages: write` and `id-token: write`
 permissions required by GitHub Pages. Repository settings require actions
 to use full commit SHAs. Review and update those pins when an action publishes
-a security or maintenance release. GitHub's default CodeQL setup scans Python
-and GitHub Actions separately from `make check`.
+a security or maintenance release.
+
+[CodeQL advanced setup](.github/workflows/codeql.yml) scans GitHub Actions
+and Python on every pull request to `main`, including Dependabot updates,
+on pushes to `main`, and weekly. Keep `Analyze (actions)` and `Analyze (python)`
+required alongside the two Python quality jobs. Verify each language's
+upload on the initial bot commit before a maintainer pushes to the branch.
 
 ### Dependency updates
 
@@ -295,7 +300,7 @@ allows breaking changes in minor releases.
   of truth. Add a thin pre-commit wrapper only if contributors repeatedly forget
   to run the gate; it should call existing targets rather than duplicate tool
   configuration.
-- Actionlint is deferred because the repository's 2 workflows use small,
+- Actionlint is deferred because the repository's 3 workflows use small,
   documented action sequences and the repository has no local Go toolchain.
   Yamllint catches YAML defects, and GitHub validates workflow semantics on
   publication. Revisit this if custom expressions, matrices, or job dependency
