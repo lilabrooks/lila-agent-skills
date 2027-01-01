@@ -4,49 +4,49 @@
 [![Coverage gate](https://img.shields.io/badge/coverage-%E2%89%A595%25-brightgreen)](QUALITY.md#tests-and-coverage)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
 
-This repository is the version-controlled source for Lila Brooks's reusable
-Agent Skills packages. Every direct child of `skills/` is independently
-installable and contains a required `SKILL.md` plus any supporting metadata,
-references, scripts, or assets.
+Guide Claude Code and OpenAI Codex with the questions you ask, the
+trade-offs you weigh, and the checks you run in your own engineering work.
 
-[Browse the one-page skill catalog](https://lilabrooks.github.io/lila-agent-skills/)
-for a compact overview. This README and each package's `SKILL.md` remain the
-canonical documentation.
+Use the [architecture interview](skills/architecture-decision-interview/SKILL.md)
+to compare design alternatives against your project’s constraints, record
+why you chose one, and decide when to revisit it.
+With [first-use testing](skills/first-use-test/SKILL.md), see where
+simulated users get stuck on real interfaces and whether they understand
+the results of their actions.
+
+[Browse the skill catalog](https://lilabrooks.github.io/lila-agent-skills/)
+or [install a skill](#install-a-skill). Each folder in [`skills/`](skills/)
+is an independent package. Its `SKILL.md` contains the instructions and
+may point to supporting references, scripts, or assets.
 
 ## Skill inventory
 
 | Skill | Purpose | Notes |
 | --- | --- | --- |
-| `agent-browser-research-triage` | Decides when public-web research warrants `agent-browser` for rendered interaction, page triage, or visual evidence. | Uses isolated, read-only sessions with a bundled deny-by-default policy and keeps final factual sourcing on citation-capable tools. |
-| `architecture-decision-interview` | Works through a consequential architecture choice and records the result as an ADR. | Checks repository evidence, credible alternatives, consequences, reversibility, and the authority boundary between a proposed decision and implementation. |
-| `clean-git-branches` | Audits and safely cleans local and remote Git branches while checking that default-branch refs stay synchronized. | Handles squash-merged branches, pruning, exact-SHA checks, and verified deletion. |
-| `clispecforge-scaffold` | Turns a settled Markdown CLI specification into a small greenfield Python CLI through a checked preview and an explicit apply. | Uses the separate CliSpecForge command for parsing, path validation, preview, and writes; needs version 0.7.0 or newer. |
-| `first-use-test` | Plans or runs first-use tests on real interfaces with contrasting simulated users. | Checks what each person believed against saved results and what the next person received. |
-| `github-merge-pull-request` | Inspects and merges an exact GitHub pull-request candidate. | Covers merge, squash, and rebase methods; head-SHA guards; queues; bypasses; and separate cleanup authority. |
-| `github-publish-changes` | Commits and pushes intended Git changes while preserving unrelated work. | Includes read-only preflight, exact-tree checks, edge-case references, and a changelog. |
+| `agent-browser-research-triage` | Decide when public web research needs a browser. | Use `agent-browser` in an isolated, read-only session to screen sources or inspect interactive pages. Verify claims with sources you can cite. |
+| `architecture-decision-interview` | Choose a design that fits your project’s constraints and record why. | An architecture decision record (ADR) captures the alternatives, trade-offs, and reasons to revisit the choice. Implementation needs separate approval. |
+| `clean-git-branches` | See which local and remote branches are safe to delete, even after a squash merge. | Check for unmerged work and open pull requests. Verify deletions and check that the default branch matches its remote. |
+| `first-use-test` | Find where simulated first-time users get stuck on real interfaces. | Compare what users think happened with the actual result. Test recovery from errors and check what the next person sees in a shared task. |
+| `github-merge-pull-request` | Merge only the version of a pull request you reviewed. | Check approvals and CI, then stop if the latest commit changes. Queuing, bypassing checks, and deleting branches require separate approval. |
+| `github-publish-changes` | Commit and push only the changes you mean to share. | Verify exactly what’s staged. Pull requests, releases, and history rewrites require separate approval. |
 | `github-stacked-pull-requests` | Plans, creates, restacks, and lands chains of dependent pull requests where each branch targets the previous one. | Computes bases explicitly, restacks with `git rebase --onto`, and binds force-pushes to branch-qualified leases; hands merges and cleanup to the separate skills. |
 | `manage-mvp-contract` | Defines and audits the first runnable product threshold and its completion proof. | Keeps the goal, MVP contract, backlog phases, and implementation slices separate; includes a deterministic structural validator. |
-| `prepare-agent-compatible-repository` | Audits and reconciles repository guidance for Codex and Claude Code. | Uses shared `AGENTS.md` rules, small `CLAUDE.md` adapters, scope checks, and explicit host differences. |
-| `project-goal-interview` | Turns a project idea or vague brief into a concrete, testable goal. | Covers target behavior, realistic examples, success checks, constraints, non-goals, and a first shippable slice. |
-| `verify-repository` | Runs evidence-based repository readiness, QA, coverage, and hygiene audits. | Includes a read-only repository audit script. |
-| `write-repository-readme` | Creates, audits, and revises README files for new or existing repositories. | Checks structure, navigation, length, rendered flow, links, commands, badges, and repository facts. |
+| `prepare-agent-compatible-repository` | Keep project rules consistent across Codex and Claude Code. | Put shared rules in `AGENTS.md` and import them in `CLAUDE.md`. Preserve intentional differences between the tools. |
+| `project-goal-interview` | Define or refine a project goal you can test. | Use concrete examples to agree on what to build first, how to measure success, and what’s out of scope. |
+| `verify-repository` | Check whether agents can work in a repository and what could block a commit or release. | Run the project’s checks and look for gaps in test coverage. Use the read-only audit script to spot setup problems. |
+| `write-repository-readme` | Help new users understand your project and get it running. | Write or revise the README, verify the setup commands and links, and check how the page renders on desktop and mobile. |
 
 ## Agent compatibility
 
-The core workflow for each package lives in `SKILL.md`. Optional
+Claude Code and Codex read the same `SKILL.md` instructions. Optional
 `agents/openai.yaml` files add Codex interface metadata and can be ignored by
 other Agent Skills-compatible hosts. A skill may still name a specific host
-when its workflow depends on that host's tools or conventions.
+when it depends on that host's tools or conventions.
 
 `write-repository-readme` keeps its workflow host-neutral and uses only the
 shared Agent Skills `name` and `description` frontmatter. Invoke it as
 `$write-repository-readme` in Codex or `/write-repository-readme` in Claude
 Code. Its `agents/openai.yaml` file changes Codex presentation only.
-
-`clispecforge-scaffold` is host-neutral in the same way. Invoke it as
-`$clispecforge-scaffold` in Codex or `/clispecforge-scaffold` in Claude Code. It
-describes tools by capability and uses ordinary shell commands, so the host
-supplies the generation and its own approval and file-writing capabilities.
 
 `project-goal-interview` and `architecture-decision-interview` use the same
 shared package shape. Invoke them with `$project-goal-interview` and
@@ -78,11 +78,6 @@ repository. Codex uses `~/.agents/skills/`; Claude Code uses
 `agent-browser-research-triage` depends on the separate
 [`agent-browser`](https://github.com/vercel-labs/agent-browser) CLI. The skill
 checks for it and never installs or configures it automatically.
-
-`clispecforge-scaffold` depends on the separate
-[CliSpecForge](https://github.com/lilabrooks/clispecforge) command, version
-0.7.0 or newer. The skill checks for it and never installs it, its provider
-extras, or any credential automatically.
 
 For example, from the repository root:
 

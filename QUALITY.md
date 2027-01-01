@@ -228,26 +228,14 @@ validates the CFF schema itself when the file is pushed.
 
 ### External command dependencies
 
-A skill may require a command this repository does not ship, as
-`agent-browser-research-triage` requires `agent-browser` and
-`clispecforge-scaffold` requires CliSpecForge 0.7.0 or newer. Such a skill must
-check for the command, state the minimum version when its workflow depends on
-one, and report the documented install step instead of installing anything
-itself. Silent installation would change a user's machine as a side effect of a
-workflow they asked for something else from, and it is not something a skill's
-own instructions can make safe.
+Some skills rely on commands this repository does not ship. For example,
+`agent-browser-research-triage` requires `agent-browser`. Each such skill must
+check for the command and state any minimum version it requires. If the command
+is missing, the skill must show the documented installation step. It must never
+install the command itself.
 
-The repository does not test against those external commands in CI. Their
-version requirements are documented claims, and the behavioral fixture checks
-that the instruction to verify them is present, not that a given machine
-satisfies them.
-
-`clispecforge-scaffold` reports an install from CliSpecForge's `main` branch.
-This moving source deliberately selects the newest commit when installation or
-upgrade runs. CliSpecForge derives post-release versions from Git tags and
-commit distance so the installed command identifies the source revision. The
-skill still requires separate authorization before changing the user's
-installation and checks the installed version before using it.
+The behavioral checks confirm that required instructions are present. CI does
+not run the external commands or check which versions a user has installed.
 
 ### Credential and privacy checks
 
@@ -265,9 +253,10 @@ archive.
 The Quality workflow invokes the same `make check` target used locally and has
 read-only repository permissions. The Pages workflow publishes the static
 `docs/` catalog with the minimum `pages: write` and `id-token: write`
-permissions required by GitHub Pages. Official actions in both workflows are
-pinned to immutable commits. Review and update those pins when an action
-publishes a security or maintenance release.
+permissions required by GitHub Pages. Repository settings require actions
+to use full commit SHAs. Review and update those pins when an action publishes
+a security or maintenance release. GitHub's default CodeQL setup scans Python
+and GitHub Actions separately from `make check`.
 
 ### Dependency updates
 
@@ -277,14 +266,20 @@ at 2 per ecosystem, and uses the `chore(deps)` commit prefix. Dependabot does
 not auto-merge changes; every update remains subject to review and the Quality
 workflow.
 
-Dependabot alerts and security updates are controlled through GitHub repository
-settings. GitHub can raise version-update pull requests for SHA-pinned actions.
-Dependabot alerts require semantic-version action references, so SHA references
-need separate advisory review. The uv runtime requirement accepts patch releases
-within one minor line because uv [documents patch releases as
-non-breaking](https://docs.astral.sh/uv/reference/policies/versioning/). GitHub
-Actions resolves the highest matching version through `setup-uv`. Review the
-lower bound and minor-version ceiling separately during dependency maintenance.
+GitHub repository settings enable Dependabot alerts and security update
+pull requests independently of the monthly schedule. Review advisories for
+SHA-pinned actions separately. The `certifi` and `urllib3` packages in
+`uv.lock` come through `requests` and `detect-secrets` in the development
+group. Installed skills do not use this environment.
+
+The Quality workflow pins uv 0.14.0. Contributors and Dependabot can use
+`>=0.11.29,<0.15`. Dependabot runs its own version of uv, so an update can
+fail with `tool_version_not_supported` even when CI passes. When that happens,
+check the updater log for its version. Before raising the upper bound, run
+`uv lock --check` and `make check` with that version and verify the lockfile
+still works with the oldest supported version. Review the CI pin separately.
+The [uv versioning policy](https://docs.astral.sh/uv/reference/policies/versioning/)
+allows breaking changes in minor releases.
 
 ## Deliberate deferrals
 
