@@ -236,10 +236,10 @@ archive.
 Quality runs `make check` on pushes and pull requests. Each Python job
 has read-only permissions and a ten-minute limit. CI also checks shell
 syntax for `scripts/*.sh` and runs `git diff --check` on committed changes.
-A pull request compares the base SHA with the proposed merge. A branch
-push compares the previous tip with the new one, checking the full snapshot
-when the previous tip is missing. Local `make check` retains the working
-diff check.
+For a pull request, CI compares the checked-out merge with its first parent
+(`HEAD^1`). For a branch push, CI compares the previous tip with the new one
+and checks the full snapshot when the previous tip is missing. Local
+`make check` retains the working diff check.
 
 Quality and CodeQL each cancel superseded runs for the same pull request.
 Push and scheduled runs have separate groups. All workflows disable checkout

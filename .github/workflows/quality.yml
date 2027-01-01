@@ -32,16 +32,16 @@ jobs:
       - name: Check committed changes for whitespace errors
         if: github.event_name == 'pull_request' || (github.ref_type == 'branch' && !github.event.deleted)
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_REF: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         shell: bash
         run: |
           # On a new or rewritten branch the previous tip may be unavailable.
           # Check the entire snapshot in that case. Never substitute a PR base.
-          if [[ "$GITHUB_EVENT_NAME" == push ]] && ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+          if [[ "$GITHUB_EVENT_NAME" == push ]] && ! git cat-file -e "$BASE_REF^{commit}" 2>/dev/null; then
             echo "::notice::Previous tip unavailable. Checking all tracked files."
-            BASE_SHA=$(git hash-object -t tree --stdin </dev/null)
+            BASE_REF=$(git hash-object -t tree --stdin </dev/null)
           fi
-          git diff --check "$BASE_SHA" HEAD --
+          git diff --check "$BASE_REF" HEAD --
 
       - name: Check shell script syntax
         shell: bash
