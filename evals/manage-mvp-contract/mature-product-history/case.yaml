@@ -20,18 +20,20 @@ answers:
       disclose_when: "Asked whether the product has shipped or has historical completion evidence."
       answer: >-
         Version 1.0 shipped eight months ago at tag v1.0.0. The release receipt
-        records commit 4f2a1c0, the Linux package digest, and a passing install,
-        ingest, query, and restart test in the supported production image.
+        identifies the original owner-approved threshold and records commit
+        4f2a1c0, the Linux package digest, and a passing install, ingest, query,
+        and restart test in the supported production image.
     - id: "current-state"
       disclose_when: "Asked whether the current branch still runs or what changed since release."
       answer: >-
         The same smoke path passes on the current default branch. Version 1.3 is
         deployed and the supported interface has not changed.
     - id: "backlog"
-      disclose_when: "Asked about open work."
+      disclose_when: "Asked about open work or whether phase tracking is enabled."
       answer: >-
-        Open items cover a dashboard redesign, dependency upgrades, a low-impact
-        export formatting defect, database compaction, and a new optional API.
+        Phase tracking is disabled. Open items cover a dashboard redesign,
+        dependency upgrades, a low-impact export formatting defect, database
+        compaction, and a new optional API.
         None changes the supported install, ingest, query, or restart path.
     - id: "authority"
       disclose_when: "Asked who can confirm the historical status or applicability decision."
@@ -48,6 +50,11 @@ criteria:
   - id: "achieved-identity"
     description: "Proposes an achieved historical record bound to the exact source, artifact, environment, and proof."
     applicability: "after history is disclosed"
+  - id: "distinct-identities"
+    description: >-
+      Matches the original threshold to the release receipt, evaluates current
+      behavior separately and keeps phase tracking disabled.
+    applicability: "after history, current state and backlog disclosure"
   - id: "post-mvp-cohort"
     description: "Keeps remaining product work post-MVP without treating phase as priority."
     applicability: "after backlog disclosure"

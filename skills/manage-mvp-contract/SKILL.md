@@ -1,6 +1,6 @@
 ---
 name: manage-mvp-contract
-description: Create, retrofit, audit, validate, and close a repository-local MVP completion contract, and classify backlog items as MVP or post-MVP from that contract. Use when defining an MVP, checking whether a product can run end to end, preparing or auditing a phase-classified backlog, deciding whether a defect or maintenance item blocks MVP, migrating an existing pre-MVP repository, or recording MVP achievement.
+description: Manage a durable, owner-approved definition of MVP completion. Use when asked to create, audit, validate, activate or close an MVP contract, or to classify backlog items against it. For a project goal or a first milestone alone, use the goal interview.
 ---
 
 # Manage MVP contract
@@ -8,22 +8,27 @@ description: Create, retrofit, audit, validate, and close a repository-local MVP
 Define one owner-confirmed, evidence-backed threshold for the first runnable product. Keep that
 threshold separate from the long-term goal, work backlog, and implementation slices.
 
-## Host compatibility
+## Decide whether the workflow applies
 
-- Run this skill as `$manage-mvp-contract` in Codex or `/manage-mvp-contract` in Claude Code.
-- Keep the shared workflow in this `SKILL.md` using common Agent Skills frontmatter.
-- Treat `agents/openai.yaml` as optional Codex interface metadata. The core workflow does not
-  depend on it.
-- Use filesystem, search, shell, and conversation tools by capability. Follow the active host's
-  permission, sandbox, network, and user-confirmation rules.
-- Keep host-specific directives and tool-call syntax out of the shared workflow.
+Run this skill as `$manage-mvp-contract` in Codex or `/manage-mvp-contract` in Claude Code.
+Follow host permissions. Codex metadata is optional. Keep shared instructions usable across hosts.
+
+Use this skill when the owner requests a durable threshold or the repository already uses one.
+For ordinary scoping, use `project-goal-interview` when available. Leave phase tracking disabled
+when the repository has another release authority or needs only a milestone.
+
+For mature products, check historical evidence before proposing anything new. A later major
+phase gets its own checkpoint. When MVP does not apply, report the reason and stop unless
+the owner requests a lasting decision. For a `not-applicable` record, obtain owner approval
+of the rationale, set the applicability decision to `not-applicable` and explain irrelevant
+sections briefly. Retain the template's runtime input decision. Never invent proof.
 
 ## Load the focused resources
 
 - Use [the contract template](assets/mvp-contract.md) when creating a new contract or replacing an
   invalid draft.
-- Read [the backlog phase policy](references/backlog-phase-policy.md) before classifying, moving, or
-  auditing backlog items.
+- Read [the backlog phase policy](references/backlog-phase-policy.md) before classifying, moving or
+  auditing backlog items and before any achievement decision.
 - Run `scripts/validate_contract.py` after creating or changing a contract and before treating a
   non-draft status as authoritative.
 
@@ -42,18 +47,6 @@ threshold separate from the long-term goal, work backlog, and implementation sli
   the owner confirms a classification.
 - Keep implementation, dependency changes, global agent configuration, installation, publishing,
   and remote backlog mutation outside this skill unless the user separately authorizes them.
-
-## Decide whether the workflow applies
-
-Use an MVP contract for a new or existing product that has not yet proved its first supported,
-end-to-end path. Do not invent an MVP for a mature maintenance-only repository, an infrastructure
-component with another release authority, or a library whose governing contract is already
-established.
-
-For a mature product, record `achieved` only when exact historical proof is available. Use
-`not-applicable` when a durable applicability decision will prevent repeated ceremony. Leave a
-generic backlog's MVP phase feature disabled when the workflow does not apply. A later major
-product phase gets a new delivery checkpoint; it does not rewrite MVP history.
 
 ## Prepare from repository evidence
 
@@ -75,27 +68,14 @@ product phase gets a new delivery checkpoint; it does not rewrite MVP history.
 ## Draft or retrofit the contract
 
 Start from the bundled template and keep `status: draft` while any controlling value is missing,
-ambiguous, contradicted, or unconfirmed. Fill every section from evidence and owner direction:
-
-1. applicability and authority;
-2. goal, audience, and problem;
-3. observable MVP outcome;
-4. primary interface and environment;
-5. runtime input closure;
-6. representative end-to-end path;
-7. exact completion proof;
-8. required quality and safety floor;
-9. hard dependencies and owner decisions;
-10. permitted substitutes or checked `none`;
-11. explicit post-MVP boundary;
-12. current proof and first gap;
-13. achievement record.
+ambiguous, contradicted, or unconfirmed. Fill the sections in order. Identify the first gap
+between the current evidence and the required result, including quality and safety conditions.
 
 Set Runtime input closure to `required` when configuration, environment variables, arguments,
 generated data, secrets, or an external authority controls product behavior. Give each input a
-stable ID and one complete producer-to-proof record. Use these canonical-source prefixes:
+stable ID and one complete producer-to-proof record. Prefix its canonical source with
 `repo:`, `generated:`, `environment:`, `interface:`, or `external:`. Keep secret values out of the
-contract; record only their locator, owner, and handling rule.
+contract. Record only their locator, owner, and handling rule.
 
 Keep ordinary user and domain inputs in the primary-interface and end-to-end-path sections. Put an
 interface value in Runtime input closure only when it selects operational configuration,
@@ -106,12 +86,19 @@ rationale. A non-draft contract requires every required runtime input to be `pre
 contract at `draft` when an input is missing, stale, fixture-only, or unproved through its loader
 and consumer.
 
+A draft can identify prerequisites without authorizing work. Propose the smallest missing
+step and its acceptance check. The owner can separately authorize that work through the
+usual implementation workflow. Keep phase selection disabled for the draft. For example,
+if a service reads only a test fixture, propose wiring the reviewed deployment source to its
+loader. Once the source, loader, consumer and result are verified, present the updated
+contract for owner confirmation before activation.
+
 Preserve a version 1 contract for read-only validation. Upgrade it to version 2 before materially
 changing its threshold, environment, completion proof, dependencies, or phase authority.
 Never downgrade a version 2 contract.
 
-Link governing sources instead of copying their contracts. Keep backlog IDs out of the contract;
-the current planning trace maps contract criteria to evidence and work.
+Link governing sources instead of copying their contracts. Keep backlog IDs out of the contract.
+Map contract criteria to evidence and work in the current plan.
 
 Run the structural validator from the repository root:
 
@@ -121,10 +108,11 @@ python3 <skill-path>/scripts/validate_contract.py <contract-path> --root .
 
 The validator checks structure, metadata, status-specific fields, runtime-input records, declared
 repository sources, path containment, and unresolved placeholders. It accepts version 1 contracts
-during migration; the bundled template creates version 2 contracts.
+during migration. The bundled template creates version 2 contracts.
 A draft can pass with placeholder warnings because it has no selection authority.
 The validator cannot prove that a loader consumes a declared source, product behavior works,
-evidence is fresh, or an owner supplied authority.
+evidence is fresh, or an owner supplied authority. It checks one snapshot. Verify transitions
+and backlog state separately.
 
 ## Classify the backlog
 
@@ -132,9 +120,9 @@ Read the phase policy and inspect the full open cohort during initial migration.
 `mvp` only when the active contract depends on its behavior, hard dependency, proof, or required
 quality floor. Mark useful work outside that threshold `post-mvp`.
 
-Treat phase as contract membership, not priority. Preserve kind, state, dependencies, triggers,
-decision owner, and evidence. A post-MVP incident or security defect can outrank an MVP feature
-under a governing response policy.
+Phase records contract membership. Rank urgency separately. Preserve kind, state, dependencies,
+triggers, decision owner and evidence. A post-MVP incident or security defect can outrank an MVP
+feature under a governing response policy.
 
 Propose ambiguous classifications for owner confirmation. Moving an MVP item later requires owner
 authority and a causal reason. Moving an item into MVP requires a checked contract link and
@@ -143,19 +131,36 @@ triggered, dependency-affected, or owner-directed items.
 
 ## Confirm status transitions
 
-- Keep an agent-authored or incomplete contract at `draft`.
 - Set `active` only after the owner confirms the exact contract and its durable decision locator.
 - Return an edited active contract to `draft` whenever a material threshold, proof, environment,
-  substitute, quality floor, or exclusion changes; reactivate only after owner confirmation.
-- Set `achieved` only after fresh end-to-end proof satisfies the active contract and the owner
-  authorizes the evidence-bound status change.
-- Set `superseded` only with owner authority and a safe replacement locator.
-- Set `not-applicable` only with owner authority and a concrete rationale.
+  substitute, quality floor, or exclusion changes. Obtain owner confirmation before reactivation.
+- Set `superseded` only with owner authority and a safe locator for a different replacement.
 
-Bind achievement proof to the source or candidate, build artifact when applicable, environment,
-configuration, external dependencies, command or owner-gated check, fixtures, result, and evidence
-locator. `achieved` records a historical claim about that identity. A later regression creates
-post-MVP work and can invalidate claims about the current branch without erasing the record.
+## Verify achievement
+
+Choose the route that matches the claim.
+
+- **New completion.** Require fresh end-to-end proof against the exact active contract,
+  including the quality and safety floor.
+- **Historical recognition.** For a mature product, verify the original threshold and
+  contemporaneous proof for the exact shipped version. If either is missing, report the gap.
+  A passing run today cannot supply historical proof. Historical evidence certifies only
+  that release. Assess the current checkout separately.
+
+For either route, bind the evidence locator and result to the source or candidate, build
+artifact when applicable, environment, configuration, external dependencies, proof command
+or owner-gated check, and fixtures. Require owner authorization for that exact achievement.
+
+Immediately before recording `achieved`, check whether backlog phase tracking is enabled.
+If enabled, reread the authoritative backlog and verify its revision and open item counts.
+Stop on any open MVP item, unclassified item, or missing or stale evidence. If tracking
+status is unknown, stop and ask. Report the blocker and leave the contract unchanged.
+Achievement approval never authorizes backlog edits. When tracking is disabled, report
+that fact and leave tracking disabled.
+
+Only then record `achieved` if the file edit is authorized. Validate the saved contract
+and verify its evidence identity. A later regression can invalidate current behavior
+without erasing historical achievement.
 
 ## Finish at the authorized boundary
 

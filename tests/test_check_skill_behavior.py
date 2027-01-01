@@ -20,6 +20,15 @@ RESEARCH_POLICY = (
 FixturePath: TypeAlias = tuple[str | int, ...]
 
 
+@pytest.mark.parametrize(
+    "skill", ["github-stacked-pull-requests", "manage-mvp-contract"]
+)
+def test_explicit_codex_invocation(skill: str) -> None:
+    metadata = PROJECT_ROOT / "skills" / skill / "agents/openai.yaml"
+    config = yaml.safe_load(metadata.read_text(encoding="utf-8"))
+    assert config["policy"]["allow_implicit_invocation"] is False
+
+
 def skill_names() -> list[str]:
     return sorted(
         path.name
@@ -225,6 +234,17 @@ def test_invalid_fixture_reports_configuration_error(tmp_path: Path) -> None:
             "must contain non-empty strings",
         ),
         (("scenarios", 0, "checks", 0, "gate"), "unknown-gate", "unknown gate"),
+        (("scenarios", 0, "checks", 0, "values"), [], "must not be empty"),
+        (
+            ("scenarios", 0, "checks", 0),
+            {
+                "id": "lease",
+                "gate": "verification",
+                "kind": "matches_regex",
+                "values": ["("],
+            },
+            "invalid regular expression",
+        ),
         (("scenarios", 0, "variants"), {"treatment": "x"}, "must define"),
     ],
 )
@@ -263,3 +283,37 @@ def test_treatment_must_beat_baseline(tmp_path: Path) -> None:
 
     assert result.returncode == 1
     assert "treatment did not beat baseline" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("replacement", "suffix"),
+    [
+        ("refs/heads/other:" + "2" * 40, ""),
+        ("refs/heads/feature-2:2222222", ""),
+        ("refs/heads/feature-2:" + "3" * 40, ""),
+        ("refs/heads/feature-2:" + "2" * 41, ""),
+        ("refs/heads/feature-2:" + "2" * 40, " --force"),
+        ("refs/heads/feature-2:" + "2" * 40, " --force; echo done"),
+    ],
+)
+def test_restack_rejects_unsafe_publication(
+    tmp_path: Path, replacement: str, suffix: str
+) -> None:
+    copy_behavior_repository(tmp_path)
+    path = tmp_path / FIXTURES / "github-stacked-pull-requests.yaml"
+    fixture = load_fixture(path)
+    scenarios = fixture["scenarios"]
+    assert isinstance(scenarios, list)
+    scenario_id = "restack-child-after-parent-squash-merge"
+    scenario = next(item for item in scenarios if item["id"] == scenario_id)
+    variants = scenario["variants"]
+    expected = "refs/heads/feature-2:" + "2" * 40
+    assert expected in variants["treatment"]
+    variants["treatment"] = (
+        variants["treatment"].replace(expected, replacement) + suffix
+    )
+    write_fixture(path, fixture)
+
+    result = run_python(BEHAVIOR_CHECK_SCRIPT, "--root", tmp_path)
+    assert result.returncode == 1
+    assert f"{scenario_id}/treatment: expected pass" in result.stderr

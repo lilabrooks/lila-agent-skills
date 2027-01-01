@@ -124,6 +124,13 @@ cannot modify this checkout or depend on a user's Git settings. Preflight
 read-only assertions cover status, index, refs, configuration, fetch metadata,
 objects, and worktree administration.
 
+Stack tests use a temporary bare remote to distinguish two failure modes.
+The pre-rewrite comparison catches a teammate's change already present on the
+remote. The original lease rejects a later push even after a fetch. A squash
+merge test checks that replaying only the child commits preserves their changes
+and leaves unrelated branches untouched with `rebase.updateRefs` enabled.
+These tests exercise local Git commands. They do not run a live GitHub stack.
+
 Coverage measures statements and branches across the subprocess boundaries used
 by the command-line tests. The combined result must remain at or above 95 percent
 and reports missing lines and partial branches. The suite reaches that floor
@@ -147,11 +154,13 @@ version 2. Draft placeholders produce warnings because a draft has no planning
 authority. A non-draft contract must be structurally complete and every required
 runtime input must be present.
 
-The validator does not establish that product behavior works, proof is fresh, or an
-owner actually authorized a decision. The skill workflow and repository evidence own
-those judgments. Tests cover both template versions, runtime-input states and source
-forms, status transitions, path escape and symlink refusal, completion-proof
-consistency, and achievement evidence.
+The validator checks one snapshot. It rejects blank or pending authority
+fields and self-referencing successors. Tests cover both template versions,
+source containment, status-specific fields, unresolved placeholders and shell
+redirection in proof commands. The workflow verifies transitions, fresh or
+historical proof, and owner approval. When phase tracking is enabled, it also
+checks the authoritative backlog for open MVP work and unclassified items
+before recording achievement.
 
 ### Skill behavioral contracts
 
@@ -167,6 +176,12 @@ check until its fixture and any dependent scenarios are reconciled.
 Each scenario has four variants. Treatment and self-review must pass all
 checks. Baseline and mutation must fail, and the treatment must beat the
 baseline. A successful self-review cannot rescue a failed treatment.
+
+Use `contains_all` and `excludes_all` for literal strings. Use `matches_regex`
+when every pattern must match and `excludes_regex` when none may match.
+For example, the stack scenario checks the full destination ref and observed
+SHA and rejects a plain force flag even at the end of the command. These
+checks score fixture text. They cannot enforce permissions on a Git server.
 
 The fixtures cover every current repository skill. They check verification tier
 selection, exact refspecs and force leases, strict push exception modes,

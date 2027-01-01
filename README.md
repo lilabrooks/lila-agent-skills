@@ -37,7 +37,7 @@ Each release contains the skills available at its tag.
 | Skill | Purpose | Notes |
 | --- | --- | --- |
 | `architecture-decision-interview` | Choose a design that fits your project’s constraints and record why. | An architecture decision record (ADR) captures the alternatives, trade-offs, and reasons to revisit the choice. Implementation needs separate approval. |
-| `manage-mvp-contract` | Decide what the first runnable product must do and how to prove it works. | Separate the project goal, MVP contract, backlog phases, and implementation steps. Check the contract with the bundled validator. |
+| `manage-mvp-contract` | Agree on a lasting definition of MVP completion and check the evidence. | Trace runtime inputs and verify any phase-tracked backlog before recording achievement. Use the goal interview for a first milestone alone. |
 
 ### Repository preparation
 
@@ -58,7 +58,7 @@ Each release contains the skills available at its tag.
 | Skill | Purpose | Notes |
 | --- | --- | --- |
 | `github-publish-changes` | Commit and push only the changes you mean to share. | Verify exactly what’s staged. Pull requests, releases, and history rewrites require separate approval. |
-| `github-stacked-pull-requests` | Plan, create, and update a chain of dependent pull requests. | Check each base branch and protect force-pushes with explicit leases. Hand off merges and branch cleanup to their respective skills. |
+| `github-stacked-pull-requests` | Plan and recover dependent pull requests. | Identify native stacks and manual chains. Verify the child’s changes and get explicit permission before rewriting a remote branch. |
 | `github-merge-pull-request` | Merge only the version of a pull request you reviewed. | Check approvals and CI, then stop if the latest commit changes. Queuing, bypassing checks, and deleting branches require separate approval. |
 | `clean-git-branches` | See which local and remote branches are safe to delete, even after a squash merge. | Check for unmerged work and open pull requests. Verify deletions and check that the default branch matches its remote. |
 
@@ -80,10 +80,13 @@ shared package shape. Invoke them with `$project-goal-interview` and
 `/architecture-decision-interview` in Claude Code. Their workflows live entirely
 in `SKILL.md`; optional `agents/openai.yaml` files change Codex presentation only.
 
-`manage-mvp-contract` also uses the shared package shape. Invoke it as
-`$manage-mvp-contract` in Codex or `/manage-mvp-contract` in Claude Code. Its
-standard-library validator checks the repository contract's deterministic
-structure without claiming to verify product behavior or owner authority.
+Invoke `$github-stacked-pull-requests` or `$manage-mvp-contract` explicitly
+in Codex. In Claude Code use `/github-stacked-pull-requests` or
+`/manage-mvp-contract`. The [stack workflow](skills/github-stacked-pull-requests/SKILL.md)
+coordinates separate publishing, merge and cleanup permissions. The
+[MVP validator](skills/manage-mvp-contract/scripts/validate_contract.py)
+checks a contract file. Verify product behavior, backlog status and owner
+approval separately.
 
 Invoke `$first-use-test` in Codex or `/first-use-test` in Claude Code. Keep the
 [design](skills/first-use-test/references/design.md),

@@ -1,6 +1,6 @@
 interface:
   display_name: "GitHub Stacked Pull Requests"
   short_description: "Build and restack chains of dependent pull requests"
-  default_prompt: "Use $github-stacked-pull-requests to plan, create, restack, or land this chain of dependent GitHub pull requests within the authority boundary I specify."
+  default_prompt: "Use $github-stacked-pull-requests to inspect this stack, explain what needs to change, and act only on the branches and operations I authorize."
 policy:
-  allow_implicit_invocation: true
+  allow_implicit_invocation: false

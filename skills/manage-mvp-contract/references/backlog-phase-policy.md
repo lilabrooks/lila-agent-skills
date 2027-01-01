@@ -1,8 +1,9 @@
 # Backlog phase policy
 
-Use this policy only when the repository has enabled an MVP contract. Phase records whether the
-active contract depends on an item. It never replaces state, kind, hard dependencies, triggers,
-severity evidence, or a defined operational response policy.
+A draft supports proposals only. The owner may authorize a prerequisite independently of
+phase selection. Apply phases only against a confirmed active contract. Phase records
+whether that contract depends on an item. Preserve state, kind, hard dependencies, triggers,
+severity evidence and any operational response policy.
 
 ## Decide from a causal link
 
@@ -25,7 +26,7 @@ does not settle the product boundary; ask the owner before producing an authorit
 ## Check dependencies and relations
 
 - Every transitive hard predecessor of an MVP item is also MVP unless current evidence proves the
-  relation is not actually hard. Repair the relation rather than preserving an inconsistent phase.
+  relation is not actually hard. Propose a correction and obtain authority before editing.
 - A `part-of` relation does not automatically share phase. Check whether each part is required by
   the active completion proof.
 - A `triggered-at` relation changes when an item is reconsidered. It does not make the item an MVP
@@ -60,13 +61,13 @@ solely to express urgency.
 
 ## Migrate an existing backlog
 
-1. Pin the exact active contract draft, backlog generation, membership digest, and content digest.
+1. Record the exact contract revision, backlog revision, membership and content used for the proposal.
 2. Inspect the full open cohort once. Produce a stable-ID-to-phase map plus an ambiguity list.
 3. Trace all MVP hard dependencies and repair inconsistent proposals.
-4. Obtain owner confirmation for the contract and ambiguous product-boundary choices.
-5. Build one canonical migration target from the pinned source. Do not mutate the authority during
-   a read-only audit.
-6. Apply the target through the repository's authorized versioned or remote backlog workflow.
+4. Resolve ambiguities with the owner. Stop at the proposal until the contract is active.
+5. Recheck both revisions and update affected proposals before building the migration target.
+   Leave the backlog unchanged during a read-only audit.
+6. Apply the target only with separate authority through the repository's backlog workflow.
 7. Verify counts, semantic content, and `unclassified: 0` before using phase for ledger selection.
 
 An active frozen implementation ledger keeps its existing boundary. Complete migration separately
@@ -91,9 +92,19 @@ post-mvp: feature, defect, maintenance, evidence, total
 unclassified: total
 ```
 
-An enabled active authority requires `unclassified: 0`. Before marking the contract achieved,
-close every satisfied MVP item or apply an owner-authorized reclassification with current evidence.
-An open MVP cohort and an achieved claim are inconsistent.
+## Check closure before achievement
+
+For both new completion and historical recognition, determine whether phase tracking is
+enabled. If disabled, record that fact and skip the phase check. If unknown, stop.
+
+When enabled, read the authoritative open items again immediately before changing status.
+Verify the source revision and completeness, including all pages. Reconcile totals against
+the open items. Require zero open MVP items and `unclassified: 0`. Open post-MVP work
+alone does not block achievement. If the source is unavailable, has changed since review,
+or conflicts with the completion claim, report the gap and stop until reconciled.
+
+Report unresolved items outside the contract. Closing or reclassifying one requires separate
+backlog authority. After an authorized repair, repeat the readback before recording achievement.
 
 After achievement, preserve the evidence-bound historical record. New work is post-MVP. A later
 regression can invalidate a current-working claim and require urgent repair without rewriting the

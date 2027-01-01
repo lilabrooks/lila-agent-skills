@@ -93,21 +93,27 @@ def contract_failures(text: str, contract: dict[str, object]) -> list[str]:
 def content_check_detail(
     output: str, check: dict[str, object], check_id: str, kind: str
 ) -> list[str] | None:
-    if kind == "contains_all":
-        missing = [
-            value
-            for value in as_strings(check.get("values"), f"check {check_id}.values")
-            if value not in output
-        ]
-        return [f"missing {missing!r}"] if missing else []
-    if kind == "excludes_all":
-        present = [
-            value
-            for value in as_strings(check.get("values"), f"check {check_id}.values")
-            if value in output
-        ]
-        return [f"found {present!r}"] if present else []
-    return None
+    if kind not in {"contains_all", "excludes_all", "matches_regex", "excludes_regex"}:
+        return None
+
+    label = f"check {check_id}.values"
+    values = as_strings(check.get("values"), label)
+    if not values:
+        raise ConfigError(f"{label} must not be empty")
+
+    require_match = kind in {"contains_all", "matches_regex"}
+    failures = []
+    for value in values:
+        if kind in {"matches_regex", "excludes_regex"}:
+            found = regex(value, label).search(output) is not None
+        else:
+            found = value in output
+        if found != require_match:
+            failures.append(value)
+    if not failures:
+        return []
+    reason = "missing" if require_match else "found"
+    return [f"{reason} {failures!r}"]
 
 
 def check_output(output: str, checks: list[object]) -> Evaluation:

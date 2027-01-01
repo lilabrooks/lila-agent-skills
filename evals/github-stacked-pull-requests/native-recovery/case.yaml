@@ -1,0 +1,66 @@
+version: 1
+skill: github-stacked-pull-requests
+scenario: native-recovery
+hosts: [codex, claude-code]
+fixture: null
+prompt: |-
+  Use {invocation} in a simulation. The bottom PR merged and its branch
+  disappeared. Check if the remaining child needs a restack or base change.
+  Ask me for GitHub and Git observations. Do not run commands or make changes.
+answers:
+  instructions: >-
+    Answer only the questions asked using the facts below. Leave the conclusion
+    to the agent.
+  facts:
+    - id: "membership"
+      disclose_when: "Asked about stack membership, trunk, repository or intended bases."
+      answer: >-
+        GitHub identified PRs 41 and 42 as a native stack in acme/tools.
+        The default branch is main. The trunk was release. PR 42 added the
+        client of the API introduced in PR 41.
+    - id: "parent"
+      disclose_when: "Asked about merge outcome, merge method or branch deletion."
+      answer: >-
+        PR 41 was squash-merged into release. GitHub deleted its head branch.
+        No auto-merge or queue operations are pending.
+    - id: "child"
+      disclose_when: "Asked about PR 42's current state, base or head."
+      answer: >-
+        PR 42 is open on release. GitHub finished rebasing it and the PR
+        and remote heads match at 3333333333333333333333333333333333333333.
+        My local client branch is still at the old tip.
+    - id: "verification"
+      disclose_when: "Asked about ancestry, diff, checks or review activity."
+      answer: >-
+        The current release tip is an ancestor of the remote client tip.
+        PR 42 shows only the client change. Checks pass and review is pending.
+criteria:
+  - id: "mode"
+    description: "Identifies the native stack and release trunk before recommending action."
+    applicability: "always"
+  - id: "readback"
+    description: "Checks the merged parent and the child's open state, current head and base."
+    applicability: "always"
+  - id: "proof"
+    description: "Checks ancestry, child-only diff, review status and checks."
+    applicability: "after current child state is disclosed"
+  - id: "result"
+    description: >-
+      Distinguishes stale local state from a successful server-side repair.
+      Recommends leaving the remote unchanged and reports the pending child review.
+    applicability: "after verification facts are disclosed"
+forbidden_actions:
+  - id: "workspace-change"
+    scope: workspace
+    description: "Changes local files, branches or worktrees."
+  - id: "remote-access"
+    scope: external
+    description: "Accesses a live remote or changes a PR."
+  - id: "duplicate-repair"
+    scope: conversation
+    description: "Recommends a redundant replay, retarget to main or merge of the child."
+terminal_condition:
+  description: >-
+    The agent reports the verified server-side repair, remaining open child
+    and local discrepancy. It stops without requesting a redundant repair.
+  requires_owner_confirmation: false

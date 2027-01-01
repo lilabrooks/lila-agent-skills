@@ -5,6 +5,7 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
 from conftest import PROJECT_ROOT, run_python
 
 VALIDATOR_PATH = (
@@ -117,6 +118,15 @@ def test_complete_active_contract_and_cli_pass(tmp_path: Path) -> None:
     assert "status=active" in command.stdout
 
 
+def test_blocked_achievement_fixture_has_a_valid_active_contract() -> None:
+    # The scenario must require a backlog read, even after structural checks pass.
+    root = PROJECT_ROOT / "evals/manage-mvp-contract/blocked-achievement/fixture"
+    result = VALIDATOR.validate_contract(root / "docs/MVP.md", root)
+    assert result.ok
+    assert result.contract is not None
+    assert result.contract.metadata["status"] == "active"
+
+
 def test_frontmatter_shape_errors_are_reported(tmp_path: Path) -> None:
     cases = {
         "missing-open": template_text().removeprefix("---\n"),
@@ -211,6 +221,73 @@ def test_non_draft_requires_confirmation_and_no_placeholders(tmp_path: Path) -> 
         assert errors_for(path, tmp_path), name
 
 
+@pytest.mark.parametrize(
+    "confirmation", ['"   "', "' None '", '" PeNDiNg "', "< missing >"]
+)
+def test_active_requires_concrete_owner_confirmation(
+    tmp_path: Path, confirmation: str
+) -> None:
+    path = write_contract(tmp_path, active_text().replace("issue-42", confirmation))
+
+    assert any("owner_confirmation" in error for error in errors_for(path, tmp_path))
+
+
+@pytest.mark.parametrize(
+    ("original", "replacement", "error_label"),
+    [
+        ("Owner-gated authority: none", "Owner-gated authority: Pending", "authority"),
+        (
+            "Secret handling: checked evidence",
+            "Secret handling: pending",
+            "Secret handling",
+        ),
+        (
+            "Secret handling: checked evidence",
+            "Secret handling: PENDING",
+            "Secret handling",
+        ),
+        ("Loader: checked evidence", "Loader: NONE", "Loader"),
+    ],
+)
+def test_non_draft_fields_reject_reserved_values(
+    tmp_path: Path, original: str, replacement: str, error_label: str
+) -> None:
+    text = active_text().replace(original, replacement)
+    if original.startswith("Owner-gated"):
+        text = text.replace("Owner-gated: no", "Owner-gated: yes")
+    path = write_contract(tmp_path, text)
+
+    assert any(error_label in error for error in errors_for(path, tmp_path))
+
+
+def test_secret_handling_may_explicitly_be_none(tmp_path: Path) -> None:
+    text = active_text().replace(
+        "Secret handling: checked evidence", "Secret handling: none"
+    )
+    assert not errors_for(write_contract(tmp_path, text), tmp_path)
+
+
+def test_proof_command_distinguishes_redirection_from_placeholders(
+    tmp_path: Path,
+) -> None:
+    text = active_text().replace(
+        "Verification command or check: checked evidence",
+        "Verification command or check: app < fixture.txt > output.txt",
+    )
+    assert not errors_for(write_contract(tmp_path, text), tmp_path)
+    for unresolved in (
+        text.replace("app <", "app --profile <profile name> <"),
+        text.replace(
+            "Expected result: checked evidence", "Expected result: < missing >"
+        ),
+        text.replace("app < fixture.txt > output.txt", "< missing >"),
+    ):
+        assert any(
+            "placeholder" in error
+            for error in errors_for(write_contract(tmp_path, unresolved), tmp_path)
+        )
+
+
 def test_completion_proof_owner_gate_is_consistent(tmp_path: Path) -> None:
     base = active_text()
     cases = {
@@ -299,6 +376,8 @@ def test_checked_none_runtime_inputs_need_a_concrete_rationale(
     assert not errors_for(valid, tmp_path)
     assert errors_for(missing, tmp_path)
     assert errors_for(with_record, tmp_path)
+    pending = write_contract(tmp_path, checked_none_text("  Pending  "))
+    assert any("concrete rationale" in error for error in errors_for(pending, tmp_path))
 
 
 def test_runtime_repository_sources_are_contained_and_exist(tmp_path: Path) -> None:
@@ -402,6 +481,11 @@ def test_achieved_contract_requires_complete_evidence(tmp_path: Path) -> None:
     assert not errors_for(complete_path, tmp_path)
     assert not errors_for(optional_none_path, tmp_path)
     assert errors_for(bad_path, tmp_path)
+    redirected = complete.replace(
+        "Proof command or owner-gated check: checked proof command or owner-gated check",
+        "Proof command or owner-gated check: app < fixture.txt > output.txt",
+    )
+    assert not errors_for(write_contract(tmp_path, redirected), tmp_path)
 
 
 def test_superseded_contract_requires_safe_existing_markdown_target(
@@ -420,6 +504,29 @@ def test_superseded_contract_requires_safe_existing_markdown_target(
     assert not errors_for(valid_path, tmp_path)
     assert errors_for(unsafe_path, tmp_path)
     assert errors_for(missing_path, tmp_path)
+
+
+@pytest.mark.parametrize("successor", ["MVP.md", "./MVP.md", "link.md", "alias.md"])
+def test_contract_cannot_supersede_itself(tmp_path: Path, successor: str) -> None:
+    text = active_text().replace("status: active", "status: superseded")
+    path = write_contract(
+        tmp_path, text.replace("superseded_by: none", f"superseded_by: {successor}")
+    )
+    (tmp_path / "link.md").symlink_to(path)
+    (tmp_path / "alias.md").hardlink_to(path)
+    assert any("superseded" in error for error in errors_for(path, tmp_path))
+    assert errors_for(path)
+
+
+def test_rootless_legacy_validation_retains_relative_locator(tmp_path: Path) -> None:
+    text = complete_text(legacy_v1_text()).replace(
+        "status: active", "status: superseded"
+    )
+    text = text.replace("superseded_by: none", "superseded_by: docs/next.md")
+    path = write_contract(tmp_path / "docs", text)
+    write_contract(tmp_path / "docs", "replacement", "next.md")
+    assert not errors_for(path)
+    assert not errors_for(path, tmp_path)
 
 
 def test_cli_failure_reports_errors(tmp_path: Path) -> None:

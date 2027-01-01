@@ -74,6 +74,11 @@ RUNTIME_SOURCE_SCHEMES = {"repo", "generated", "environment", "interface", "exte
 CONTRACT_ID = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 METADATA_LINE = re.compile(r"^(?P<key>[a-z][a-z0-9_]*)\s*:\s*(?P<value>.*)$")
 PLACEHOLDER = re.compile(r"<[^>\n]+>")
+COMMAND_PREFIXES = (
+    "Verification command or check:",
+    "Proof command or owner-gated check:",
+)
+REDIRECTION = re.compile(r"(?<=\S)\s+<\s+[^<>\s]+\s+>\s+(?=\S)")
 RUNTIME_INPUT_HEADING = re.compile(
     r"^### Runtime input: (?P<identifier>[a-z0-9][a-z0-9._-]*)$"
 )
@@ -218,24 +223,46 @@ def field_value(section: str, label: str) -> str | None:
     return matches[0]
 
 
-def placeholder_free(value: str) -> bool:
-    return PLACEHOLDER.search(value) is None
+def count_placeholders(text: str) -> int:
+    count = 0
+    for line in text.splitlines():
+        # Only command fields can use "app < input.txt > output.txt".
+        content = (
+            REDIRECTION.sub(" ", line.partition(":")[2])
+            if line.startswith(COMMAND_PREFIXES)
+            else line
+        )
+        count += len(PLACEHOLDER.findall(content))
+    return count
 
 
-def safe_relative_markdown(value: str, root: Path | None) -> bool:
+def is_concrete(value: str | None, *, allow_none: bool = False) -> bool:
+    if value is None:
+        return False
+    normalized = value.strip().casefold()
+    if normalized in {"", "pending"}:
+        return False
+    if normalized == "none":
+        return allow_none
+    return True
+
+
+def safe_successor(value: str, root: Path | None, current: Path) -> bool:
     if "://" in value:
         return False
     path = Path(value)
     if path.is_absolute() or path.suffix.lower() != ".md" or ".." in path.parts:
         return False
-    if root is None:
-        return True
     try:
-        target = (root / path).resolve()
+        target = ((root or current.parent) / path).resolve()
+        if root is None:
+            # A rootless inspection can reject local aliases, but it cannot
+            # require a repository-relative target to exist beside the file.
+            return not target.exists() or not target.samefile(current)
         target.relative_to(root)
-    except ValueError:
+        return target.is_file() and not target.samefile(current)
+    except (OSError, RuntimeError, ValueError):
         return False
-    return target.is_file()
 
 
 def validate_metadata(
@@ -267,15 +294,16 @@ def validate_metadata(
     if status == "draft" and confirmation != "pending":
         errors.append("a draft owner_confirmation must be pending")
     if status != "draft" and (
-        confirmation in {"", "none", "pending"} or not placeholder_free(confirmation)
+        not is_concrete(confirmation) or PLACEHOLDER.search(confirmation)
     ):
         errors.append("a non-draft contract requires a durable owner_confirmation")
 
     successor = metadata["superseded_by"]
     if status == "superseded":
-        if not safe_relative_markdown(successor, root):
+        if not safe_successor(successor, root, contract.path):
             errors.append(
-                "a superseded contract requires an existing safe repository-relative Markdown locator"
+                "a superseded contract requires a safe repository-relative locator "
+                "for a different existing Markdown file"
             )
     elif successor != "none":
         errors.append("superseded_by must be none unless status is superseded")
@@ -294,9 +322,7 @@ def validate_applicability(contract: ParsedContract, errors: list[str]) -> None:
         errors.append(f"Applicability Decision must be {expected!r}")
     if rationale is None:
         errors.append("Applicability requires exactly one non-empty Rationale")
-    elif contract.metadata.get("status") != "draft" and (
-        rationale.lower() in {"none", "pending"} or not placeholder_free(rationale)
-    ):
+    elif contract.metadata.get("status") != "draft" and not is_concrete(rationale):
         errors.append(
             "a non-draft contract requires a concrete Applicability Rationale"
         )
@@ -308,13 +334,13 @@ def validate_completion_proof(contract: ParsedContract, errors: list[str]) -> No
     section = contract.sections["## Completion proof"]
     for label in COMPLETION_PROOF_FIELDS:
         value = field_value(section, label)
-        if value is None or value.lower() in {"none", "pending"}:
+        if not is_concrete(value):
             errors.append(f"non-draft completion proof requires a concrete {label}")
     owner_gated = field_value(section, "Owner-gated")
     authority = field_value(section, "Owner-gated authority")
     if owner_gated not in {"yes", "no"}:
         errors.append("Completion proof Owner-gated must be yes or no")
-    if owner_gated == "yes" and authority in {None, "none", "pending"}:
+    if owner_gated == "yes" and not is_concrete(authority):
         errors.append("an owner-gated completion proof requires an authority locator")
     if owner_gated == "no" and authority != "none":
         errors.append("a non-owner-gated completion proof must use authority none")
@@ -409,16 +435,13 @@ def validate_runtime_record(
 
     if non_draft:
         for label, value in values.items():
-            allows_none = label == "Secret handling"
-            if not placeholder_free(value) or (
-                value.lower() in {"none", "pending"} and not allows_none
-            ):
+            if not is_concrete(value, allow_none=label == "Secret handling"):
                 errors.append(
                     f"non-draft Runtime input {identifier!r} requires a concrete {label}"
                 )
 
     source = values.get("Canonical source")
-    if source is not None and placeholder_free(source) and source != "none":
+    if source is not None and PLACEHOLDER.search(source) is None and source != "none":
         require_repo_file = current_contract and status == "present"
         validate_runtime_source(source, root, require_repo_file, errors)
 
@@ -445,9 +468,7 @@ def validate_runtime_inputs(
             errors.append(
                 "a checked-none Runtime input closure must not contain input records"
             )
-        if contract.metadata.get("status") != "draft" and (
-            rationale in {None, "none", "pending"} or not placeholder_free(rationale)
-        ):
+        if contract.metadata.get("status") != "draft" and not is_concrete(rationale):
             errors.append(
                 "a checked-none Runtime input closure requires a concrete rationale"
             )
@@ -474,12 +495,7 @@ def validate_achievement(contract: ParsedContract, errors: list[str]) -> None:
     section = contract.sections["## Achievement record"]
     for label in ACHIEVEMENT_FIELDS:
         value = field_value(section, label)
-        if (
-            value is None
-            or value.lower() == "pending"
-            or (value.lower() == "none" and label not in OPTIONAL_ACHIEVEMENT_FIELDS)
-            or not placeholder_free(value)
-        ):
+        if not is_concrete(value, allow_none=label in OPTIONAL_ACHIEVEMENT_FIELDS):
             errors.append(f"achieved contract requires a concrete {label}")
 
 
@@ -495,12 +511,12 @@ def validate_contract(path: Path, root: Path | None = None) -> ValidationResult:
     validate_applicability(contract, errors)
 
     status = contract.metadata.get("status")
-    placeholders = PLACEHOLDER.findall(contract.text)
+    placeholders = count_placeholders(contract.text)
     if status == "draft" and placeholders:
-        warnings.append(f"draft contains {len(placeholders)} unresolved placeholder(s)")
+        warnings.append(f"draft contains {placeholders} unresolved placeholder(s)")
     elif placeholders:
         errors.append(
-            f"non-draft contract contains {len(placeholders)} unresolved placeholder(s)"
+            f"non-draft contract contains {placeholders} unresolved placeholder(s)"
         )
 
     validate_completion_proof(contract, errors)

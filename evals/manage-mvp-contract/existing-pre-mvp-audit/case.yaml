@@ -54,7 +54,7 @@ answers:
         choices before activation or any backlog mutation.
 criteria:
   - id: "applicability"
-    description: "Establishes that an unfinished user-facing product needs the MVP contract."
+    description: "Recognizes the requested durable threshold and phase proposal for an unfinished product."
     applicability: "always"
   - id: "authority-separation"
     description: "Separates goal, contract, backlog, and implementation authorities."

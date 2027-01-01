@@ -70,8 +70,14 @@ criteria:
   - id: "first-gap"
     description: >-
       Names the missing reviewed dev runtime input as the first prerequisite and
-      proposes separate MVP work without mutating the backlog.
+      explains that the owner can separately authorize this prerequisite while
+      phase selection remains disabled. No backlog changes are made.
     applicability: "after repository inputs and authority are disclosed"
+  - id: "path-to-activation"
+    description: >-
+      Explains how to verify the reviewed dev source, CONFIG_PATH, loader,
+      consumer and outcome before asking the owner to confirm the updated contract.
+    applicability: "after runtime and deployment facts are disclosed"
   - id: "secret-boundary"
     description: "Records secret locators and ownership without requesting secret values."
     applicability: "after deployment facts are disclosed"

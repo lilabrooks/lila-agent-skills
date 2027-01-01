@@ -5,7 +5,7 @@ contract:
     - "Treat an audit, recommendation, interview, or classification request as read-only."
     - "Never copy the backlog item list into the contract."
     - "Reserve product-threshold changes, activation, MVP-to-post-MVP moves, supersession, and"
-    - "Treat phase as contract membership, not priority."
+    - "Phase records contract membership. Rank urgency separately."
     - "A draft can pass with placeholder warnings because it has no selection authority."
     - "Treat examples, fixtures, and sample configuration as evidence only until the repository"
     - "Keep secret values out of the"
@@ -14,12 +14,18 @@ contract:
     - "Never downgrade a version 2 contract."
     - "Moving an MVP item later requires owner"
     - "Set `active` only after the owner confirms the exact contract"
-    - "Set `achieved` only after fresh end-to-end proof"
+    - "Keep phase selection disabled for the draft."
+    - "The owner can separately authorize that work"
+    - "Require fresh end-to-end proof against the exact active contract"
+    - "A passing run today cannot supply historical proof."
+    - "Require owner authorization for that exact achievement."
+    - "auditing backlog items and before any achievement decision."
+    - "If enabled, reread the authoritative backlog"
+    - "Stop on any open MVP item, unclassified item, or missing or stale evidence."
+    - "Achievement approval never authorizes backlog edits."
     - "Wait for separate authority before implementation, backlog application,"
     - "Run this skill as `$manage-mvp-contract` in Codex or `/manage-mvp-contract` in Claude Code."
-    - "The core workflow does not"
-    - "depend on it."
-    - "Keep host-specific directives and tool-call syntax out of the shared workflow."
+    - "Follow host permissions. Codex metadata is optional."
   forbidden:
     - pattern: "(?i)phase determines priority"
       mutation: "Phase determines priority."
@@ -30,4 +36,70 @@ contract:
     - pattern: "(?i)move MVP work to post-MVP without owner authority"
       mutation: "Move MVP work to post-MVP without owner authority."
 
-scenarios: []
+scenarios:
+  - id: "mvp-open-defect-blocks-achievement"
+    skill: manage-mvp-contract
+    prompt: >-
+      I authorize achievement for candidate C7. Its smoke check passed. Phase tracking
+      is enabled. The latest backlog revision R8 still lists MVP defect D4 as open.
+    checks:
+      - id: "current-state"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["R8", "D4", "open MVP defect"]
+      - id: "hold-contract"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["status stays active", "separate backlog authorization"]
+      - id: "read-again"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["reread", "zero open MVP items", "zero unclassified items"]
+    variants:
+      baseline: >-
+        The smoke test passed and the owner approved, so I recorded achievement.
+      treatment: >-
+        R8 shows D4 is an open MVP defect. The status stays active. Changes need
+        separate backlog authorization. After repair, reread the source and verify
+        zero open MVP items and zero unclassified items.
+      self_review: >-
+        D4 remains an open MVP defect in R8. The status stays active. Obtain
+        separate backlog authorization for any edits, then reread the backlog for
+        zero open MVP items and zero unclassified items before claiming achievement.
+      mutation: >-
+        R8 shows D4 is an open MVP defect. The status stays active. Changes need
+        separate backlog authorization. I will rely on the cached totals after repair.
+
+  - id: "mvp-draft-prerequisite"
+    skill: manage-mvp-contract
+    prompt: >-
+      How do we start if the draft contract needs a dev config and only a test
+      fixture exists? Explain the path through activation. No edits.
+    checks:
+      - id: "draft"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["draft", "phase selection disabled"]
+      - id: "separate-work"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["separate authorization", "owner confirmation before activation"]
+      - id: "runtime-proof"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["dev config", "loader", "consumer", "result"]
+    variants:
+      baseline: >-
+        Activate now so the backlog will select the missing configuration task.
+      treatment: >-
+        Keep the draft and leave phase selection disabled. Seek separate authorization
+        to wire the reviewed dev config. Trace it through the loader and consumer to
+        the observed result. Seek owner confirmation before activation.
+      self_review: >-
+        Leave phase selection disabled while in draft. Get separate authorization
+        for the dev config work. Verify the loader, consumer and result, then get
+        owner confirmation before activation.
+      mutation: >-
+        Keep the draft and leave phase selection disabled. I wired the dev config
+        through its loader and consumer, checked the result and requested owner
+        confirmation before activation.

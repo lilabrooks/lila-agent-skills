@@ -13,7 +13,7 @@ Inspect before deleting, preserve recoverability, and finish with direct evidenc
 - Treat an explicit cleanup request as authority to delete only branches already proven safe within that request. Ask before deleting any ambiguous branch.
 - Preserve unrelated work, the index, untracked files, worktrees, Git configuration, tags, remotes, and repository policy.
 - Never delete the default branch, a protected branch, a branch with an open pull request, or a branch checked out in another worktree.
-- Never delete a branch that another open pull request uses as its base. Deleting a base branch closes those pull requests rather than retargeting them, which strands their review history. Check for dependents before deleting, not only for the candidate's own pull request.
+- Never delete a branch that another open pull request uses as its base. Deletion can close dependent pull requests. GitHub can retarget same-repository children when a merged head is deleted. Always check for dependents and confirm their current bases before cleanup.
 - Never use `git reset --hard`, plain force push, wildcard deletion, or a guessed branch or remote name.
 - Record every branch's full tip SHA before deletion so it can be recreated if its commit remains available.
 
