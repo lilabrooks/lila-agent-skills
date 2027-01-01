@@ -7,10 +7,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: quality-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -19,6 +24,32 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          # PRs need the merge's parents. A push may include several commits.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+
+      - name: Check committed changes for whitespace errors
+        if: github.event_name == 'pull_request' || (github.ref_type == 'branch' && !github.event.deleted)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          # On a new or rewritten branch the previous tip may be unavailable.
+          # Check the entire snapshot in that case. Never substitute a PR base.
+          if [[ "$GITHUB_EVENT_NAME" == push ]] && ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "::notice::Previous tip unavailable. Checking all tracked files."
+            BASE_SHA=$(git hash-object -t tree --stdin </dev/null)
+          fi
+          git diff --check "$BASE_SHA" HEAD --
+
+      - name: Check shell script syntax
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for script in scripts/*.sh; do
+            sh -n "$script"
+          done
 
       - name: Install uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
