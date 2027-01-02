@@ -18,7 +18,9 @@ contract:
     - "If capture changes focus or interferes with the task, disable it and fall back to selected evidence."
     - "Keep recorded actions, participant reports and inferred intent separate."
     - "Mark missing captures explicitly."
-    - "For native warnings, compare the first views, including visible save or sync indicators and any writes in flight."
+    - "For native warnings, include the exact warning text and labeled choices in the comparison report."
+    - "Compare the first views, including visible save or sync indicators and any writes in flight."
+    - "Mark missing evidence unknown. A later replay cannot fill gaps in the first view."
     - "Flag mismatches before interpreting choices. Retain verified decisions and outcomes."
   forbidden:
     - pattern: "(?i)count (?:each|every) return visit as a new participant"

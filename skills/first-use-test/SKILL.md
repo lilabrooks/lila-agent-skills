@@ -54,7 +54,7 @@ Read [Running and comparing sessions](references/sessions.md) for the participan
 
 Reconcile the planned cases using the outcome table in [Running and comparing sessions](references/sessions.md). Count each attempt once. Show unverified outcomes separately from verified successes. Use the relevant denominator for each observation. Never turn repeated tasks into independent people.
 
-For native warnings, compare the first views, including visible save or sync indicators and any writes in flight. Flag mismatches before interpreting choices. Retain verified decisions and outcomes.
+For native warnings, include the exact warning text and labeled choices in the comparison report. Compare the first views, including visible save or sync indicators and any writes in flight. Mark missing evidence unknown. A later replay cannot fill gaps in the first view. Flag mismatches before interpreting choices. Retain verified decisions and outcomes.
 
 Compare matched cases, then differences between users, surfaces and conditions. Report whether contrasting personas actually made different choices. Preserve disagreements and uneventful results. Explain what changed, alternative explanations and untested cases. For each recommendation give the evidence, consequence and a small check that would show whether the change helped. Distinguish product issues from skill or harness issues. Leave room for no change.
 
