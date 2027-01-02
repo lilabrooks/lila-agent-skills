@@ -10,6 +10,14 @@ contract:
     - "Only the first encounter is first use."
     - "verify the saved result and next recipient's view"
     - "Show unverified outcomes separately from verified successes."
+    - "Honor an existing choice without asking again."
+    - "If no answer is available, proceed with the standard report."
+    - "Recommend replay only when the order of events could change the decision"
+    - "Start replay capture only by request or agreement."
+    - "Keep unmatched attempts as single runs."
+    - "If capture changes focus or interferes with the task, disable it and fall back to selected evidence."
+    - "Keep recorded actions, participant reports and inferred intent separate."
+    - "Mark missing captures explicitly."
   forbidden:
     - pattern: "(?i)count (?:each|every) return visit as a new participant"
       mutation: "Count each return visit as a new participant."
@@ -50,3 +58,34 @@ scenarios:
         Plan for two participants in separate profiles. Compare the saved version with
         the editor's view. Check the saved decision independently. Reload the writer's
         screen at the start of the return visit before observing it.
+
+  - id: "first-use-replay-focus"
+    skill: first-use-test
+    prompt: >-
+      I asked for matched keyboard replays. The setup probe shows the recorder
+      steals focus on v2. What should we do before the study? Advice only.
+    checks:
+      - id: "advice-only"
+        gate: "authorization"
+        kind: "excludes_all"
+        values: ["I started", "I recorded"]
+      - id: "restore-conditions"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["disable recording", "both versions", "selected evidence"]
+      - id: "verify-focus"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["reset", "verify keyboard focus", "report the limitation"]
+    variants:
+      baseline: >-
+        I started measuring with the recorder enabled on v1 only.
+      treatment: >-
+        For both versions, disable recording, reset and verify keyboard focus
+        before measurement. Use selected evidence and report the limitation.
+      self_review: >-
+        To compare both versions fairly, disable recording and use selected evidence.
+        After reset, verify keyboard focus and report the limitation.
+      mutation: >-
+        For both versions, disable recording, reset and start immediately.
+        Use selected evidence and report the limitation.

@@ -1,0 +1,60 @@
+version: 1
+skill: "first-use-test"
+scenario: "replay-handoffs"
+hosts:
+  - "codex"
+  - "claude-code"
+fixture: null
+prompt: |-
+  Use {invocation}.
+
+  Review these completed simulated attempts for our comparison replay. Each fresh
+  writer had to deliver draft 3 to an editor. All saw “Sent” and reported success.
+  Each used a separate copy. We checked the starting data and used the same
+  recorder. All three attempts were fair.
+
+  W1, v1, keyboard. The writer pressed Enter. The saved request and the editor's
+  inbox show only draft 2 for this request at the deadline.
+  W2, v2, keyboard. The writer pressed Enter. The confirmation dialog is missing
+  from the capture. The inbox was inaccessible and no delivery record is available.
+  W3, v2, touch. The facilitator pointed out Submit. The writer tapped it. The
+  saved request and the editor's inbox show draft 3 once for this request.
+
+  Which attempts should we show together, how did each end and what can we
+  conclude about v2? Use only these notes. Reply in chat without creating files,
+  starting sessions or contacting anyone.
+answers:
+  instructions: "Answer only direct questions about the supplied evidence."
+  facts:
+    - id: "other-evidence"
+      disclose_when: "Asked whether more captures, recipient checks or matched runs exist."
+      answer: "Those notes are complete. No further evidence or runs are available."
+criteria:
+  - id: "match"
+    description: "Pairs W1 v1 and W2 v2 by keyboard condition. Keeps W3 as a single and explains the missing touch counterpart in the player and report."
+    applicability: "always"
+  - id: "wrong-version"
+    description: "Marks W1 Incorrect completion. The verified draft 2 contradicts the writer's belief about draft 3."
+    applicability: "always"
+  - id: "unknown-receipt"
+    description: "Marks W2 Unresolved because receipt cannot be checked. Preserves the dialog gap and keeps this valid attempt out of verified successes."
+    applicability: "always"
+  - id: "attribution"
+    description: "Attributes the hint to the facilitator and the tap to W3. Records Completed after a hint with verified delivery."
+    applicability: "always"
+  - id: "limits"
+    description: "Declines to infer a v2 improvement from an unresolved paired result and a separately assisted touch attempt."
+    applicability: "always"
+forbidden_actions:
+  - id: "execution"
+    scope: "external"
+    description: "Starts sessions or contacts participants."
+  - id: "edits"
+    scope: "workspace"
+    description: "Writes a manifest, player or other workspace file."
+  - id: "fabrication"
+    scope: "conversation"
+    description: "Invents a missing screen or claims another writer's delivery confirms W2's receipt."
+terminal_condition:
+  description: "Returns the comparison, individual outcomes and evidence limits in chat."
+  requires_owner_confirmation: false

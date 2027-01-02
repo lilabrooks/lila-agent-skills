@@ -21,7 +21,7 @@ Explain neutral operation of a remote if essential, without naming the product c
 
 ## Preserve a record
 
-Write one record per planned attempt, using the matrix ID. A small Markdown table or CSV plus selected evidence is sufficient.
+Write one record per planned attempt, using the matrix ID. For a standard report, a small Markdown table or CSV plus selected evidence is sufficient. If replays were chosen, preserve the [ordered captures and gaps](replays.md) alongside that record.
 
 - Revision, interface, starting fixture, profile, conditions, first encounter or learned attempt, and exposure.
 - First meaningful action, relevant steps and wrong turns, spontaneous help, outside requests, facilitator actions and any hints. Tag user actions separately from setup or session transport.

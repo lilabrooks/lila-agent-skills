@@ -95,6 +95,13 @@ Invoke `$first-use-test` in Codex or `/first-use-test` in Claude Code. Keep the
 Independent sessions require permission and a host that can isolate participants.
 A facilitator playing several roles counts as one walkthrough.
 
+The standard report includes selected evidence. When the order of actions
+could change a finding, you can opt into offline
+[session or comparison replays](skills/first-use-test/references/replays.md)
+before recording. The [generator](skills/first-use-test/scripts/replay.py)
+uses Python 3.10+ and its bundled template to embed the evidence in a single
+HTML file. Remove sensitive text and pixels before export. Keep the file private.
+
 This repository keeps shared instructions in [AGENTS.md](AGENTS.md).
 [Codex](https://developers.openai.com/codex/guides/agents-md/) reads it directly.
 [Claude Code 2.1.277 and later](https://code.claude.com/docs/en/memory#agentsmd)

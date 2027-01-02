@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from conftest import SECRET_CHECK_SCRIPT, init_repository, run, run_python
+import pytest
+from conftest import SECRET_CHECK_SCRIPT, init_repository, run_python
 
 
 def test_non_repository_returns_usage_error(tmp_path: Path) -> None:
@@ -12,42 +13,39 @@ def test_non_repository_returns_usage_error(tmp_path: Path) -> None:
     assert "not a Git repository" in result.stderr
 
 
-def test_missing_baseline_returns_usage_error(tmp_path: Path) -> None:
+def test_clean_repository_passes(tmp_path: Path) -> None:
     root = tmp_path / "repo"
     init_repository(root)
-
-    result = run_python(SECRET_CHECK_SCRIPT, "--root", root)
-
-    assert result.returncode == 2
-    assert "secret baseline is missing" in result.stderr
-
-
-def create_empty_baseline(root: Path) -> None:
-    result = run(["detect-secrets", "scan"], cwd=root)
-    (root / ".secrets.baseline").write_text(result.stdout, encoding="utf-8")
-
-
-def test_reviewed_repository_passes(tmp_path: Path) -> None:
-    root = tmp_path / "repo"
-    init_repository(root)
-    create_empty_baseline(root)
 
     result = run_python(SECRET_CHECK_SCRIPT, "--root", root)
 
     assert result.returncode == 0
-    assert "files matched the reviewed baseline" in result.stdout
+    assert "no probable credentials found" in result.stdout
 
 
-def test_untracked_probable_secret_fails(tmp_path: Path) -> None:
+def test_ignored_untracked_file_is_skipped(tmp_path: Path) -> None:
     root = tmp_path / "repo"
     init_repository(root)
-    create_empty_baseline(root)
+    (root / ".gitignore").write_text("ignored.txt\n", encoding="utf-8")
+    write_synthetic_credential(root / "ignored.txt")
+
+    result = run_python(SECRET_CHECK_SCRIPT, "--root", root)
+
+    assert result.returncode == 0
+
+
+def write_synthetic_credential(path: Path) -> None:
     password = "-".join(("correct", "horse", "battery", "staple"))
-    (root / "credentials.txt").write_text(
-        f'password = "{password}"\n', encoding="utf-8"
-    )
+    path.write_text(f'password = "{password}"\n', encoding="utf-8")
+
+
+@pytest.mark.parametrize("filename", ["tracked.txt", "--untracked credentials.txt"])
+def test_probable_secret_fails(tmp_path: Path, filename: str) -> None:
+    root = tmp_path / "repo"
+    init_repository(root)
+    write_synthetic_credential(root / filename)
 
     result = run_python(SECRET_CHECK_SCRIPT, "--root", root)
 
     assert result.returncode == 1
-    assert "credentials.txt" in result.stdout
+    assert filename in result.stdout

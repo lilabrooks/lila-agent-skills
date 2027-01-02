@@ -1,0 +1,45 @@
+{
+  "title": "Queue · simulated sessions",
+  "sessions": [
+    {
+      "id": "A",
+      "label": "Operator",
+      "task": "Send a job to review.",
+      "limitations": "No matched operator attempt was available.",
+      "run": {
+        "outcome": "Unresolved",
+        "evidence": "The reviewer could not check the queue.",
+        "interpretation": "The operator thought the job arrived.",
+        "steps": [
+          {"action": "App displayed draft", "text": "Job 5 · Draft"},
+          {"action": "Participant pressed Enter", "gap": "Confirmation was out of view."}
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "label": "Reviewer",
+      "task": "Check the queue for job 2.",
+      "limitations": "The facilitator verified the same saved queue and active filter before each attempt. Reviewers used separate profiles.",
+      "before": {
+        "revision": "v1",
+        "attempt": "B1",
+        "outcome": "Blocked or abandoned",
+        "evidence": "The saved queue contained job 2. The reviewer stopped at the empty view.",
+        "steps": [
+          {"action": "App displayed queue", "text": "No results", "inference": "The reviewer may have overlooked the filter."}
+        ]
+      },
+      "after": {
+        "revision": "v2",
+        "attempt": "B2",
+        "outcome": "Unaided completion",
+        "evidence": "The reported job matches the saved queue.",
+        "steps": [
+          {"action": "App displayed queue", "text": "No active jobs"},
+          {"action": "Participant selected All", "text": "Job 2 · Queued", "observation": "Job 2 visible."}
+        ]
+      }
+    }
+  ]
+}

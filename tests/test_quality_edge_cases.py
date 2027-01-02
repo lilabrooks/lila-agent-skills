@@ -9,7 +9,6 @@ from typing import Any
 
 import pytest
 from conftest import PROJECT_ROOT, git, init_repository, run, run_python
-from test_check_secrets import create_empty_baseline
 from test_check_skills import create_skill_repository
 
 CHECK_SECRETS_SCRIPT = PROJECT_ROOT / "scripts/check_secrets.py"
@@ -252,7 +251,6 @@ def test_secret_scan_reports_git_enumeration_failure(tmp_path: Path) -> None:
     root = tmp_path / "broken"
     root.mkdir()
     (root / ".git").mkdir()
-    (root / ".secrets.baseline").write_text("{}\n", encoding="utf-8")
 
     result = run_python(CHECK_SECRETS_SCRIPT, "--root", root)
 
@@ -260,15 +258,11 @@ def test_secret_scan_reports_git_enumeration_failure(tmp_path: Path) -> None:
     assert "fatal: not a git repository" in result.stderr
 
 
-def test_secret_scan_accepts_empty_repository_and_absolute_baseline(
-    tmp_path: Path,
-) -> None:
+def test_secret_scan_accepts_empty_repository(tmp_path: Path) -> None:
     root = tmp_path / "repo"
     init_repository(root, commit=False)
-    create_empty_baseline(root)
-    baseline = (root / ".secrets.baseline").resolve()
 
-    result = run_python(CHECK_SECRETS_SCRIPT, "--root", root, "--baseline", baseline)
+    result = run_python(CHECK_SECRETS_SCRIPT, "--root", root)
 
     assert result.returncode == 0
     assert "no repository files to inspect" in result.stdout
@@ -277,11 +271,9 @@ def test_secret_scan_accepts_empty_repository_and_absolute_baseline(
 def test_secret_scan_reports_missing_scanner(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    baseline = tmp_path / ".secrets.baseline"
-    baseline.write_text("{}\n", encoding="utf-8")
     monkeypatch.setattr(check_secrets.shutil, "which", lambda _: None)
 
-    result = check_secrets.run_scan(tmp_path, baseline)
+    result = check_secrets.run_scan(tmp_path)
 
     assert result == 2
 
