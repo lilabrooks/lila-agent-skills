@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="596" viewBox="0 0 320 596" role="img" aria-labelledby="title desc">
+  <title id="title">Personal Agent Skills</title>
+  <desc id="desc">Twelve independent skills for Claude Code and OpenAI Codex. Choose a planning, research, development, testing or Git task.</desc>
+  <rect width="320" height="596" fill="#fff"/>
+  <g font-family="Menlo, Consolas, monospace" fill="#182c43" font-weight="bold">
+    <text x="14" y="30" font-size="21">Personal Agent Skills</text>
+    <g transform="translate(10 46)" font-size="18">
+      <rect x=".5" y=".5" width="299" height="171" rx="10" fill="#edf3ff" stroke="#345fa5"/>
+      <text x="14" y="29" fill="#345fa5">Planning &amp; research</text>
+      <path d="M14 42H286" stroke="#345fa5"/>
+      <g font-family="Arial, sans-serif" font-weight="normal">
+        <text x="14" y="69">Define the project goal</text>
+        <text x="14" y="98">Record a design decision</text>
+        <text x="14" y="127">Choose a web research tool</text>
+        <text x="14" y="156">Define when the MVP is done</text>
+      </g>
+    </g>
+    <g transform="translate(10 228)" font-size="18">
+      <rect x=".5" y=".5" width="299" height="171" rx="10" fill="#edfaf8" stroke="#087f8c"/>
+      <text x="14" y="29" fill="#076f78">Build &amp; verify</text>
+      <path d="M14 42H286" stroke="#087f8c"/>
+      <g font-family="Arial, sans-serif" font-weight="normal">
+        <text x="14" y="69">Write repository instructions</text>
+        <text x="14" y="98">Check repository readiness</text>
+        <text x="14" y="127">Write or review a README</text>
+        <text x="14" y="156">Test with simulated users</text>
+      </g>
+    </g>
+    <g transform="translate(10 410)" font-size="18">
+      <rect x=".5" y=".5" width="299" height="171" rx="10" fill="#f5f0ff" stroke="#7656aa"/>
+      <text x="14" y="29" fill="#7656aa">Git workflows</text>
+      <path d="M14 42H286" stroke="#7656aa"/>
+      <g font-family="Arial, sans-serif" font-weight="normal">
+        <text x="14" y="69">Commit and push changes</text>
+        <text x="14" y="98">Plan stacked pull requests</text>
+        <text x="14" y="127">Review and merge a PR</text>
+        <text x="14" y="156">Clean up Git branches</text>
+      </g>
+    </g>
+  </g>
+</svg>
