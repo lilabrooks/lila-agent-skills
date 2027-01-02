@@ -1,6 +1,6 @@
 ---
 name: first-use-test
-description: "Plan or run first-use usability tests with contrasting simulated users on real interfaces, including web apps, CLIs and public onboarding. Use for independent user sessions, multi-user handoffs and asynchronous approvals, recovery testing or matched before-and-after UX comparisons. Distinguish from code review, automated regression tests and research with real people."
+description: "Plan or run first-use usability tests with contrasting simulated users on real interfaces, including web apps, CLIs and public onboarding. Use for independent user sessions, multi-user handoffs and asynchronous approvals, recovery testing, optional session replays or matched before-and-after UX comparisons. Distinguish from code review, automated regression tests and research with real people."
 ---
 
 # First-use testing
@@ -12,7 +12,22 @@ Act as the facilitator. Find out what different users can do, what they believe 
 - Identify the intended users, available interfaces, key jobs, consequences of mistakes and the decision the evidence will inform. Use the public entry point, onboarding and task context. Inspect internals only on the facilitator side when needed for setup or independent checks.
 - For a requested plan, deliver the plan. For a requested run, exercise a real interface when feasible. State the revision, scope, starting data, actual controls, omitted surfaces and any simulation. Distinguish a live run from a walkthrough.
 - Prefer disposable copies, offline inputs, fresh profiles and local substitutes for outside services. Use the host project's workflow. No particular language, launcher, repo layout, account, viewport or testing framework is required. Keep passwords and personal data out of prompts and traces. Access described in a persona grants no real permission.
-- Exercise a neutral setup probe separately. Check launch, critical controls, observable result, reset and evidence capture. Check whether instrumentation could silently complete the user's work, add hints, change permissions or hide an error. Record meaningful differences from normal use.
+
+### Offer evidence options during the initial interview
+
+Default to the standard report. Recommend replay only when the order of events could change the decision, such as whether a warning appeared before a retry. In that case, if the choice affects capture and the user hasn't specified a preference, ask once alongside other setup questions before recording anything.
+
+- **Standard report** — findings, verified outcomes, limitations and selected redacted evidence.
+- **Session replays** — add an offline player to step through each session's screens or terminal output, recorded inputs and checked outcome.
+- **Comparison replays** — compare the same decision across revisions with independently controlled sessions. Verify starting conditions and capture methods on both sides. Keep unmatched attempts as single runs.
+
+Honor an existing choice without asking again. If no answer is available, proceed with the standard report. Keep planning requests at the planning stage. Do not block routine work or collect extra data just in case.
+
+Start replay capture only by request or agreement. For either replay option, read [Capturing and building replays](references/replays.md) before the setup probe. Use only sanitized captures. Keep recorded actions, participant reports and inferred intent separate. Mark missing captures explicitly. Verify playback and link the local player alongside the report, or disclose any limitations.
+
+### Probe the setup
+
+Exercise a neutral setup probe separately. Check launch, critical controls, observable result, reset and evidence capture. Check whether instrumentation could silently complete the user's work, add hints, change permissions or hide an error. If capture changes focus or interferes with the task, disable it and fall back to selected evidence. Record meaningful differences from normal use.
 
 ## 2. Choose people and scenarios before observing results
 

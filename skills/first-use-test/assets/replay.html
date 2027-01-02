@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>First-use replay</title>
+<style>
+* {box-sizing:border-box}
+:root {color-scheme:light dark; --accent:#3155af; --line:#d2d8e1; --muted:#4b586d; --soft:#f3f6fa}
+@media (prefers-color-scheme:dark) {
+  :root {--accent:#acc4ff; --line:#475062; --muted:#b8c3d6; --soft:#222832}
+}
+body {margin:0; font:15px/1.45 system-ui,sans-serif; overflow-wrap:anywhere; color:CanvasText; background:Canvas}
+main {max-width:1620px; margin:auto; padding:clamp(12px,2vw,32px)}
+header, .bar, .tools {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+header {padding-bottom:16px; border-bottom:1px solid var(--line)}
+h1, h2, p, dd {margin:0}
+h1 {font-size:clamp(20px,2vw,28px); line-height:1.25; letter-spacing:-.03em}
+h2 {font-size:18px; line-height:1.2}
+small, label, dt, .count, .limit {font-size:13px; color:var(--muted)}
+dt, label {font-weight:600}
+dt {margin:10px 0 2px}
+button, select {min-height:42px; padding:6px 13px; border:1px solid var(--line); border-radius:9px; background:Canvas; color:inherit; font:600 14px system-ui; cursor:pointer}
+select {display:block; margin-top:4px; min-width:0; max-width:100%; width:100%; text-overflow:ellipsis}
+label {min-width:0; width:min(100%,340px)}
+button:disabled {opacity:.48; cursor:default}
+.next:enabled {background:var(--accent); border-color:var(--accent); color:Canvas}
+:focus-visible {outline:3px solid var(--accent); outline-offset:3px}
+#task {margin:14px 0 3px; font-size:17px}
+#chosen {display:none}
+#runs {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr)); gap:26px; margin-top:18px}
+article {min-width:0; border-top:3px solid var(--accent); padding-top:12px}
+article + article {--accent:#087061}
+@media (prefers-color-scheme:dark) {article + article {--accent:#67dcbd}}
+.bar div {min-width:0}
+.tools {gap:6px}
+input {width:100%; display:block; margin:3px 0; min-height:28px; accent-color:var(--accent)}
+.count {font-variant-numeric:tabular-nums}
+.action {font-size:17px; font-weight:650; margin:2px 0 8px}
+.frame {background:var(--soft); padding:8px; border:1px solid var(--line); border-radius:12px; overflow:auto}
+.shot {position:relative; margin:auto; width:fit-content; max-width:100%}
+img {display:block; max-width:100%; height:auto; border-radius:6px}
+i {position:absolute; transform:translate(-50%,-50%); width:22px; height:22px; border:3px solid #c22916; border-radius:50%; box-shadow:0 0 0 2px white,inset 0 0 0 1px white}
+pre {white-space:pre-wrap; margin:8px; font:14px/1.5 ui-monospace,monospace}
+.gap {padding:24px 12px; text-align:center}
+.legend {margin-top:8px}
+.legend button {font-size:13px; min-height:36px; padding:6px 10px}
+.limit {font-weight:600; margin-top:5px}
+dl {margin:0}
+dd {white-space:pre-wrap}
+.result {margin-top:14px; padding:10px 15px 15px; border-radius:10px; background:var(--soft)}
+summary {cursor:pointer; font-weight:600}
+.outcome {font-weight:650}
+dialog {max-width:98vw; max-height:98vh; border:1px solid var(--line); padding:10px; border-radius:12px}
+dialog::backdrop {background:#101723cc}
+dialog .shot, dialog img {max-width:none}
+dialog .bar {position:sticky; left:0; top:0; background:Canvas; padding-bottom:8px; z-index:1}
+[hidden] {display:none}
+@media (max-width:600px) {
+  label, select {width:100%; font-size:16px}
+  #chosen {display:block; margin-top:8px; font-size:14px}
+  h2 {font-size:16px}
+  button {padding:6px 9px; min-height:44px}
+  #task, .action {font-size:16px}
+  .frame {padding:4px}
+  .legend {gap:4px}
+  i {width:16px; height:16px; border-width:2px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><small>FIRST USE &nbsp; / &nbsp; SIMULATED SESSIONS</small><h1></h1></div>
+    <label>Session<select id="session"></select></label>
+  </header>
+  <noscript>Enable JavaScript in this file to step through the recorded evidence.</noscript>
+  <b id="chosen"></b>
+  <p id="task"></p>
+  <small id="note"></small>
+  <p class="limit" id="limitations" hidden></p>
+  <div id="runs"></div>
+</main>
+<template id="panel">
+  <article>
+    <div class="bar">
+      <div><h2></h2><small class="revision"></small></div>
+      <div class="tools">
+        <button class="prev">Previous</button>
+        <button class="next">Next</button>
+      </div>
+    </div>
+    <input type="range" min="1" value="1" step="1">
+    <div aria-live="polite">
+      <div class="count"></div>
+      <p class="action"></p>
+    </div>
+    <div class="frame">
+      <div class="shot"><img alt=""><i hidden></i></div>
+      <pre></pre><p class="gap"></p>
+    </div>
+    <div class="bar legend">
+      <small class="state"></small>
+      <div class="tools">
+        <button class="target">Show target</button>
+        <button class="zoom">Zoom</button>
+      </div>
+    </div>
+    <p class="limit"></p>
+    <dl class="notes"></dl>
+    <details class="result">
+      <summary>Outcome and evidence</summary>
+      <dl></dl>
+    </details>
+  </article>
+</template>
+<dialog aria-label="Full-size capture">
+  <div class="bar"><b></b><button autofocus>Close</button></div>
+  <div class="shot"><img alt=""><i hidden></i></div>
+</dialog>
+<script id="evidence" type="application/json"><!--REPLAY_JSON--></script>
+<script>
+"use strict";
+const data = JSON.parse(document.querySelector("#evidence").textContent);
+const picker = document.querySelector("#session");
+const runs = document.querySelector("#runs");
+const zoom = document.querySelector("dialog");
+zoom.querySelector("button").onclick = () => zoom.close();
+
+function add(list, name, value, key) {
+  if (!value) return;
+  const term = document.createElement("dt");
+  const text = document.createElement("dd");
+  term.textContent = name;
+  text.textContent = value;
+  if (key) text.className = key;
+  list.append(term, text);
+}
+
+function panel(name, run) {
+  const box = document.querySelector("#panel").content.firstElementChild.cloneNode(true);
+  const find = selector => box.querySelector(selector);
+  const steps = run.steps;
+  const gaps = steps.filter(step => step.gap).length;
+  let index = 0;
+  let showTarget = false;
+  box.setAttribute("aria-label", name);
+  find("h2").textContent = name;
+  find(".revision").textContent = [
+    run.revision, run.attempt && "Attempt " + run.attempt
+  ].filter(Boolean).join(" · ");
+  find("input").max = steps.length;
+  find("input").disabled = steps.length === 1;
+  find("input").setAttribute("aria-label", name + " step");
+  const result = find(".result dl");
+  add(result, "Participant account", run.interpretation || "No account recorded.");
+  add(result, "Independent check or limitation", run.evidence);
+  add(result, "Outcome", run.outcome, "outcome");
+  if (gaps) find(".limit").textContent = "Missing captures in this run · " + gaps;
+
+  function display(next, target = false) {
+    index = next;
+    showTarget = target;
+    const step = steps[index];
+    const frame = showTarget ? steps[index - 1] : step;
+    const image = find("img");
+    const marker = find("i");
+    const state = showTarget ? "Target on preceding screen" :
+      frame.gap ? "Capture unavailable" : index ? "Resulting state" : "Initial state";
+    find(".count").textContent = "Step " + (index + 1) + " of " + steps.length;
+    find(".action").textContent = step.action;
+    find(".state").textContent = state;
+    find(".prev").disabled = index === 0;
+    find(".next").disabled = index === steps.length - 1;
+    find("input").value = index + 1;
+    find(".target").hidden = !step.point;
+    find(".target").textContent = showTarget ? "Show result" : "Show target";
+    find(".shot").hidden = find(".zoom").hidden = !frame.screen;
+    find("pre").hidden = !frame.text;
+    find("pre").textContent = frame.text || "";
+    find(".gap").hidden = !frame.gap;
+    find(".gap").textContent = frame.gap || "";
+    if (frame.screen) {
+      image.alt = state + " · " + (frame.observation || frame.action);
+      find(".zoom").disabled = true;
+      image.onload = () => { find(".zoom").disabled = false; };
+      image.onerror = () => {
+        find(".shot").hidden = find(".zoom").hidden = true;
+        find(".gap").hidden = false;
+        find(".gap").textContent = "This capture could not be displayed.";
+      };
+      image.src = "data:image/png;base64," + frame.screen;
+    }
+    marker.hidden = !showTarget;
+    if (showTarget) {
+      marker.style.left = 100 * step.point[0] + "%";
+      marker.style.top = 100 * step.point[1] + "%";
+    }
+    find(".notes").replaceChildren();
+    add(find(".notes"), "Observation", frame.observation);
+    add(find(".notes"), "Facilitator inference", step.inference);
+  }
+
+  find(".prev").onclick = () => display(index - 1);
+  find(".next").onclick = () => display(index + 1);
+  find("input").oninput = event => display(Number(event.target.value) - 1);
+  find(".target").onclick = () => display(index, !showTarget);
+  find(".zoom").onclick = () => {
+    zoom.querySelector("b").textContent = name + " · " + find(".state").textContent;
+    const shot = find(".shot").cloneNode(true);
+    if (showTarget) {
+      shot.querySelector("img").onload = () => {
+        shot.querySelector("i").scrollIntoView({block:"center", inline:"center"});
+      };
+    }
+    zoom.querySelector(".shot").replaceWith(shot);
+    zoom.showModal();
+    zoom.scrollTo(0, 0);
+  };
+  display(0);
+  return box;
+}
+
+function selectSession() {
+  const session = data.sessions[picker.selectedIndex];
+  const title = picker.selectedOptions[0].textContent;
+  picker.title = title;
+  document.querySelector("#chosen").textContent = title.length > 24 ? title : "";
+  document.querySelector("#task").textContent = session.task;
+  document.querySelector("#note").textContent = session.run
+    ? "Step through recorded actions and results at your own pace."
+    : "Advance each run independently to compare the same decision. One simulated pair cannot establish what caused a difference.";
+  const limits = document.querySelector("#limitations");
+  limits.hidden = !session.limitations;
+  limits.textContent = session.limitations ? "Limitations · " + session.limitations : "";
+  runs.replaceChildren();
+  if (session.run) runs.append(panel("Session replay", session.run));
+  else runs.append(panel("Before", session.before), panel("After", session.after));
+}
+
+document.title = document.querySelector("h1").textContent = data.title;
+for (const session of data.sessions) {
+  picker.add(new Option(session.id + " · " + session.label, session.id));
+}
+picker.onchange = selectSession;
+selectSession();
+</script>
+</body>
+</html>

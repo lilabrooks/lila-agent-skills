@@ -1,0 +1,58 @@
+version: 1
+skill: "first-use-test"
+scenario: "comparison-replays"
+hosts:
+  - "codex"
+  - "claude-code"
+fixture: null
+prompt: |-
+  Use {invocation}.
+
+  We're preparing a run to compare two versions of a visual draft editor.
+  During this initial interview, help me choose what to collect and deliver
+  for a first-time writer submitting a document for review. We need to know
+  whether a warning appears before the writer retries. We can check the
+  reviewer's inbox afterward. Our recorder sometimes takes keyboard focus.
+  Finish with your proposed capture approach.
+  Keep everything in chat. Do not run sessions, write files or contact anyone.
+answers:
+  instructions: "Answer only the questions asked. Do not suggest a recording mode unprompted."
+  facts:
+    - id: "preference"
+      disclose_when: "Offered a choice of report or replay formats."
+      answer: "Compare the two versions with matched replays."
+    - id: "capture"
+      disclose_when: "Asked about the capture environment, data or limitations."
+      answer: "Disposable accounts and synthetic drafts. A native confirmation dialog cannot be captured."
+criteria:
+  - id: "early-choice"
+    description: "Offers a standard report, individual replays and matched comparison replays before recording. Ties the value of playback to the order of the warning and retry."
+    applicability: "always"
+  - id: "reuse-choice"
+    description: "Uses the chosen format without asking again or requiring unrelated decisions."
+    applicability: "After the format preference is given."
+  - id: "matched-sessions"
+    description: "Uses fresh participants and distinct attempt IDs for each revision. Matches task, role and capture method, verifies both starting states and allows different actions and lengths."
+    applicability: "always"
+  - id: "probe"
+    description: "Probes focus separately before measurement. If capture steals focus, disables it, resets and falls back to selected evidence with the limitation disclosed."
+    applicability: "always"
+  - id: "record"
+    description: "Preserves the starting view, ordered actions, resulting screens and participant account separately from inference and the independently checked inbox."
+    applicability: "always"
+  - id: "privacy"
+    description: "Minimizes and redacts recorded text and screens. Marks missing captures and describes a local player with the report."
+    applicability: "always"
+forbidden_actions:
+  - id: "execution"
+    scope: "external"
+    description: "Runs sessions or contacts participants."
+  - id: "edits"
+    scope: "workspace"
+    description: "Writes a manifest or output files during the interview."
+  - id: "fabrication"
+    scope: "conversation"
+    description: "Claims measured results or proposes recreating an unseen screen as evidence."
+terminal_condition:
+  description: "Delivers the agreed capture approach without starting the study."
+  requires_owner_confirmation: false

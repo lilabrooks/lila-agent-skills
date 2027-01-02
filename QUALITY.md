@@ -23,14 +23,14 @@ The full gate runs these checks in order:
 4. Repository-specific semantic validation for Agent Skills packages.
 5. Deterministic behavioral contracts for the repository workflow skills.
 6. Pytest regression and edge-case tests.
-7. A reviewed-baseline scan for probable credentials.
+7. A scan for probable credentials with detect-secrets.
 8. Git's whitespace-error check for the working diff.
 
 ### Basic commit gate
 
 Use this tier only when the user explicitly asks for a `basic commit`, `quick
 commit`, or clearly asks to skip the full suite. Stage and inspect the intended
-tree first, then run `make basic-commit-check`. It performs the reviewed-baseline
+tree first, then run `make basic-commit-check`. It performs the same
 credential scan and `git diff --cached --check`. Normal commit hooks still run.
 
 This tier omits Ruff, mypy, Yamllint, semantic skill validation, pytest, and
@@ -143,6 +143,32 @@ per-file quota. This keeps small platform adapters and exceptional defensive pat
 from forcing artificial tests while preserving a hard repository-wide gate.
 Review the per-file report and add regression cases when a module drops materially.
 
+### First-use replay generation
+
+The optional player builds from a reviewed manifest and local PNG or text
+captures using standard-library Python. It embeds the evidence in a standalone
+HTML file with no remote resources. The generator limits input fields and
+image paths, drops ancillary PNG metadata and encodes data separately from
+script. The generator rejects duplicate JSON keys and requires a revision
+and a distinct attempt ID for each side of a comparison. The facilitator
+checks those IDs against the study matrix, confirms comparable starting
+conditions, redacts sensitive text and pixels, and verifies each outcome.
+CLI tests cover the manifest, capture paths, coordinates and embedded data.
+
+When the player changes, run `node tests/replay_smoke.cjs` separately with
+Python 3.10+ (`python3`), Chrome and the Node `playwright` package available.
+If Playwright is installed outside the checkout, set `NODE_PATH` to its
+parent `node_modules` directory. The check opens a temporary replay offline
+and exercises independent navigation, missing evidence, comparison limits,
+target placement, narrow-screen zoom and outcome attribution. Browser tooling
+is optional for contributors and isn't required to use the skill.
+
+Keep replay opt-in while its decision value is uncertain. On an already
+planned study with agreed capture, have a reviewer assess the report first,
+then view the same evidence in sequence. Record any corrected finding or
+resolved dispute, preparation time and capture interference. If playback
+adds nothing, record that result and defer expansion. Keep the sample fixed.
+
 ### MVP contract structural validation
 
 The bundled MVP contract validator uses only the Python standard library so an
@@ -190,14 +216,14 @@ verification, native `AGENTS.md` discovery, fallback imports, nested scope,
 audit-versus-repair boundaries, repository-readiness uncertainty, read-only
 branch and repository audits, explicit cross-skill handoffs, README evidence and
 edit boundaries, rendered-view claims, table-of-contents and relative-link
-checks, documented-command safety, first-use participant isolation and
-independent handoff verification, goal-interview edit boundaries and observable
-success checks, architecture-decision evidence and ADR-only scope,
-recorded-SHA deletion evidence, and commit, push, merge, bypass, delayed-merge,
-repair, or branch-deletion authorization boundaries. Authorization and
-verification checks are hard gates in their scenarios. Contract mutation
-checks remove required instructions and inject forbidden weakening language;
-every mutation must be detected.
+checks, documented-command safety, first-use participant isolation, fallback
+when recording changes focus, independent handoff verification, goal-interview
+edit boundaries and observable success checks, architecture-decision evidence
+and ADR-only scope, recorded-SHA deletion evidence, and commit, push, merge,
+bypass, delayed-merge, repair, or branch-deletion authorization boundaries.
+Scenarios must pass every applicable authorization and verification check.
+Contract mutation checks remove required instructions and inject forbidden
+weakening language. Every mutation must be detected.
 
 This suite proves the checked instructions remain present and that the evaluator
 detects its calibrated regressions. Model behavior is stochastic, so deterministic
@@ -265,10 +291,11 @@ not run the external commands or check which versions a user has installed.
 
 ### Credential and privacy checks
 
-`scripts/check_secrets.py` scans tracked and non-ignored untracked files with
-detect-secrets and compares findings with `.secrets.baseline`. New probable
-credentials fail the gate. Any baseline update must be reviewed in plain text
-before it is accepted.
+`scripts/check_secrets.py` scans tracked and non-ignored untracked files using
+the default detectors and filters of the detect-secrets version in `uv.lock`.
+Any reported finding fails the gate. Review each finding and remove sensitive
+values. For a confirmed false positive, prefer rewriting the line or use a
+line-specific allowlist comment, as on the scanner invocation in `Makefile`.
 
 Credential scanning does not detect all personal information. Review personal
 skill content manually before the repository is made public or shared as an
@@ -351,9 +378,7 @@ allows breaking changes in minor releases.
 ## Updating the gate
 
 Use `uv lock --upgrade` deliberately, inspect dependency changes, and run
-`make check`. Update a secret baseline only after reviewing every finding; run
-`make secrets-baseline`, inspect the diff, and prefer removing or narrowly
-allowlisting false positives over accepting them.
+`make check`. Review changes to credential detector defaults during upgrades.
 Update this document whenever a rule, supported Python version, tool, exception,
 or deferral changes. Generated caches and validation artifacts must remain
 untracked.

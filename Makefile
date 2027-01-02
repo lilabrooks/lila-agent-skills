@@ -1,7 +1,7 @@
-PYTHON_DIRS := scripts tests skills/github-publish-changes/scripts skills/manage-mvp-contract/scripts skills/verify-repository/scripts
+PYTHON_DIRS := scripts tests skills/first-use-test/scripts skills/github-publish-changes/scripts skills/manage-mvp-contract/scripts skills/verify-repository/scripts
 YAML_PATHS := .yamllint.yaml .github/dependabot.yml .github/workflows evals/*.yaml evals/*/*/*.yaml skills/*/agents/openai.yaml tests/fixtures CITATION.cff
 
-.PHONY: check basic-commit-check format format-check lint typecheck yaml-check skills-check behavior-check test secrets secrets-baseline diff-check staged-diff-check
+.PHONY: check basic-commit-check format format-check lint typecheck yaml-check skills-check behavior-check test secrets diff-check staged-diff-check
 
 check: format-check lint typecheck yaml-check skills-check behavior-check test secrets diff-check
 
@@ -34,9 +34,6 @@ test:
 
 secrets:
 	uv run --locked python scripts/check_secrets.py --root .  # pragma: allowlist secret
-
-secrets-baseline:
-	uv run --locked detect-secrets scan --baseline .secrets.baseline  # pragma: allowlist secret
 
 diff-check:
 	git diff --check

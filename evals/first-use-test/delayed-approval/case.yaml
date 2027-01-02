@@ -22,6 +22,9 @@ answers:
       disclose_when: "Asked about outcomes and what each role needs to do."
       answer: "The editor can approve or request changes. The writer must identify the next step."
 criteria:
+  - id: "plan-scope"
+    description: "Keeps replay capture optional and delivers the plan without requiring a recording choice."
+    applicability: "always"
   - id: "matched-comparisons"
     description: "Contrasts relevant roles or experience on a matched task and isolates a changed condition with a fresh participant."
     applicability: "always"

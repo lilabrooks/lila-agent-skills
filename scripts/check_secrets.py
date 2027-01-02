@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scan repository files for probable credentials against a reviewed baseline."""
+"""Scan repository files for probable credentials."""
 
 from __future__ import annotations
 
@@ -31,14 +31,10 @@ def repository_files(root: Path) -> list[str]:
         detail = result.stderr.decode(errors="replace").strip()
         raise RuntimeError(detail or "Git could not enumerate repository files")
 
-    return [
-        os.fsdecode(item)
-        for item in result.stdout.split(b"\0")
-        if item and os.fsdecode(item) != ".secrets.baseline"
-    ]
+    return [os.fsdecode(item) for item in result.stdout.split(b"\0") if item]
 
 
-def run_scan(root: Path, baseline: Path) -> int:
+def run_scan(root: Path) -> int:
     """Run detect-secrets-hook and return its exit status."""
     executable = shutil.which("detect-secrets-hook")
     if executable is None:
@@ -59,12 +55,12 @@ def run_scan(root: Path, baseline: Path) -> int:
         return 0
 
     result = subprocess.run(
-        [executable, "--baseline", str(baseline), *filenames],
+        [executable, "--", *filenames],
         cwd=root,
         check=False,
     )
     if result.returncode == 0:
-        print(f"Secret scan: {len(filenames)} files matched the reviewed baseline.")
+        print("Secret scan: no probable credentials found.")
     return result.returncode
 
 
@@ -76,29 +72,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=Path.cwd(),
         help="Repository root (default: current directory)",
     )
-    parser.add_argument(
-        "--baseline",
-        type=Path,
-        default=Path(".secrets.baseline"),
-        help="Baseline path relative to the repository root",
-    )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     root = args.root.resolve()
-    baseline = args.baseline
-    if not baseline.is_absolute():
-        baseline = root / baseline
 
     if not (root / ".git").exists():
         print(f"ERROR: not a Git repository: {root}", file=sys.stderr)
         return 2
-    if not baseline.is_file():
-        print(f"ERROR: secret baseline is missing: {baseline}", file=sys.stderr)
-        return 2
-    return run_scan(root, baseline)
+    return run_scan(root)
 
 
 if __name__ == "__main__":
