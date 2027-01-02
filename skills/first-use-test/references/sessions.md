@@ -17,6 +17,7 @@ Explain neutral operation of a remote if essential, without naming the product c
 - **CLI or files.** Use a disposable directory with representative inputs and a public executable. Preserve realistic help, exit codes and output. If operating through a relay, pass commands as validated arguments for the authorized test tool. Never execute arbitrary participant text as shell code. Redirect real home, settings and outputs to disposable locations as needed. Compare artifacts and protected inputs before and after. Keep generated programs inert.
 - **Onboarding, documents or APIs.** Use the intended public documentation, demonstration data, sandbox or test endpoint. Ask for a decision, explanation or artifact. Independently verify correctness. Distinguish a proposed action from an executed action.
 - **Missing capability.** If an interface, credential or reset is unavailable, use a safe substitute where it can still answer the question. Label differences like a simulated clipboard, mocked delay, compressed time, fake payment or unavailable keyboard. Do not report interactions that were never exercised.
+- **Relayed views.** Before forwarding input, check that the displayed view still matches the active targets. If the relay falls behind, pause input and resynchronize. Preserve brief warnings as they appear, even during transitions.
 - **Equipment failures.** Bound waits for remote actions and isolate sessions that could block each other. Probe any essential gesture on the configured device. When sessions share a host, check another session still responds. On a stall, preserve the last confirmed state and check which sessions were affected. Keep a result only for a predefined goal that can still be independently verified from unaffected evidence. Exclude later unconfirmed actions. If a fair attempt was prevented, mark it invalid. Use a fresh participant for any new first impression.
 
 ## Compare the first views of native warnings
@@ -58,5 +59,9 @@ A correct refusal can be success when protecting existing work is the goal. A su
 Reconcile planned cases with not run and attempted. Split attempts into invalid and valid. Within valid attempts, separate unresolved cases from those with verified outcomes. Keep unresolved cases visible in the valid count and out of the verified success count.
 
 ## Compare
+
+Apply the rule agreed before the run. Report unplanned differences in effort as observations. A single matched pair cannot establish that a revision caused a difference.
+
+Give a complete rule for the retest. For example, “Compare verified completion only. Equal completion stays tied, regardless of step count.” If you propose an exception, check that someone could apply it without choosing another measure or threshold. If they cannot, omit the exception and keep the tie.
 
 Show planned, attempted, excluded and valid counts with task-specific denominators. Give independent participant counts separately. List paired outcomes, surprises, contrary evidence and important gaps. Categorize findings as product, method or environment. Identify any differences in setup or exposure that affect the comparison. Keep any technical reproduction separate from participant counts. Suggest the least costly change justified by each finding, what evidence could change the recommendation and one observable retest. Stop test processes and leave the original product, settings and data intact.

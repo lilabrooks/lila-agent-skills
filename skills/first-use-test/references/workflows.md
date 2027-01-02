@@ -29,7 +29,11 @@ When work comes back for correction, preserve the reason, link the replacement t
 
 ## Revisit and score
 
-**Preserve the first view on return.** Before anyone reloads, navigates, reopens the item or changes focus, capture what the person can see in the original session, including any unsaved work. Compare it with a separate, time-matched read of the current saved state. Keep that check out of the participant's session and brief. If the original view is unavailable, mark it unknown.
+**Compare the first view with the saved state.** Include this check in the facilitator's return step, even in a short plan.
+
+1. Before anyone reloads, navigates, reopens the item or changes focus, capture the original view, including unsaved work.
+2. At the same moment, independently read the saved state outside the participant's session. It may have changed since the last handoff.
+3. Record **match**, **mismatch** or **unknown** for the version, decision or next step as relevant. For example, a screen showing “Pending” while the saved decision is “Approved” is a mismatch. If either observation is missing, retain the other and mark the comparison unknown. Keep this check out of the participant's brief.
 
 Record what changed the view, when and who initiated it (participant, application or facilitator). Include automatic updates, refreshes, reopening and cases where nothing changed. Retain the resulting view and check what happened to local edits. Distinguish independent recovery from a facilitator intervention. If setup already refreshed the view, exclude that observation from claims about unaided discovery of stale information.
 

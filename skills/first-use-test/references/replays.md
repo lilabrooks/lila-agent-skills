@@ -6,7 +6,8 @@ Use this guide only when the user wants replays. The facilitator prepares them f
 
 - Set the scope, consent, retention and destination with the normal study decisions. Use an isolated workspace, synthetic data and neutral controls. Keep capture off by default. If screenshots or input recording would disclose secrets, personal data, other windows or private work, exclude those steps or use a sanitized text record. Avoid global key or screen recorders.
 - On a separate setup probe, check the initial state, one input, the resulting visible state and any scroll, scale or crop affecting coordinates. If capture reveals hints, changes focus, dismisses warnings or alters permissions, disable it, reset and verify normal operation. Use selected evidence and describe the limitation.
-- For comparisons, check each revision and fresh participant against the private matrix. Independently verify each starting state. Match role, task, starting data, conditions and capture method. If recording interferes on either side, use selected evidence for both. Keep uncertain matches separate. A single pair cannot establish that the revision caused a difference. Never substitute a replay of old clicks for a new first impression.
+- For comparisons, show both sides in the plan, for example “revision A · attempt 01” and “revision B · attempt 02”. Use a fresh participant for each. Carry the distinct attempt IDs from the private matrix through capture, replay and report.
+- Check each revision and participant against the matrix. Independently verify each starting state. Match role, task, starting data, conditions and capture method. If recording interferes on either side, use selected evidence for both. Allow different paths and lengths. Keep uncertain matches separate. A single pair cannot establish that the revision caused a difference. Never substitute a replay of old clicks for a new first impression.
 
 ## During each attempt
 
@@ -15,6 +16,8 @@ Record the initial view, then each actual input and its resulting state in order
 Save only reviewed evidence under a private study directory. Keep raw logs, actual typed values, personal identifiers, secrets, clipboard contents and hidden reasoning out of the replay. Check every pixel for sensitive data, including notifications. Replace sensitive pixels irreversibly with opaque fills and flatten the exported image. Transparency and overlays can leave the original data intact. Omit the image if unsure. The generator cannot detect private text or pixels.
 
 If evidence is missing or redacted, record the gap in place. Never infer an input from an output or recreate a missing screen. If no usable trace remains, explain this in the report. Retain unmatched sessions as single runs with the reason in both the player and report.
+
+When summarizing an assisted attempt, preserve the sequence even in a short outcome table. For example, “The facilitator pointed out the export menu. The participant chose PDF. The saved file opened correctly.” Identify any unknown actor or action as such.
 
 ## Build the player
 

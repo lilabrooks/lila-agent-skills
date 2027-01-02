@@ -25,6 +25,14 @@ Choose combinations that make sense together. Enforce actual limits on the inter
 4. Budget fresh participants for critical first impressions. When testing revisions, keep profiles, input, task order, affordances and interruptions comparable. Counterbalance first tasks across matched groups if several paths matter. A replay of old clicks checks behavior, not discoverability.
 5. Freeze a private plan before testing. Keep the shared task wording and the exact role and condition differences so you can check the comparison afterward. Avoid prescribing a strategy or telling someone to make mistakes. Track gaps, including denied or unsupported conditions. If a setup defect requires a correction, version the plan, retain invalid attempts and decide which matched cases must be rerun.
 
+## Check the brief and decision rule
+
+For discovery, describe the need without giving away the destination or its distinctive wording. Naming a feature tests lookup when the user already knows what to find. Check that the brief asks for each detail you expect the participant to report. Accept equivalent answers and keep independent checks of the underlying result private.
+
+Before comparing versions, state what finding would change the decision. For matched tasks scored on verified completion, the default is to leave equal results tied. Keep effort and wrong turns descriptive.
+
+Use a secondary measure only when the decision warrants it. Specify the observation, the cutoff and how to handle mixed or missing evidence. For example, if a team needs to eliminate a mandatory handoff, favor a version on tied completion only if it removes that handoff in every matched case and the other version requires it in every case. Otherwise keep the tie. Avoid inventing a numerical cutoff without a reason.
+
 ## A private matrix
 
 Record one row per attempt. Use a stable ID and keep the following with the facilitator.

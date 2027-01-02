@@ -9,13 +9,18 @@ contract:
     - "Do not hand participants this skill, the matrix or an implementation brief."
     - "Only the first encounter is first use."
     - "verify the saved result and next recipient's view"
+    - "For each return visit, include a comparison in the plan. Capture the first view before any refresh and independently read the saved state at that moment. Record whether the two agree, differ or cannot be compared."
     - "Show unverified outcomes separately from verified successes."
+    - "When completion is the primary measure, default to no tie-breaker. State explicitly that equal completion leaves the versions tied."
+    - "Offer all three formats in the same initial question, even when recommending a comparison."
     - "Honor an existing choice without asking again."
     - "If no answer is available, proceed with the standard report."
     - "Recommend replay only when the order of events could change the decision"
     - "Start replay capture only by request or agreement."
     - "Keep unmatched attempts as single runs."
-    - "If capture changes focus or interferes with the task, disable it and fall back to selected evidence."
+    - "In the capture plan, give each side a distinct anonymous attempt ID and its revision."
+    - "If recording disrupts focus or the task, disable it, reset the setup and verify normal operation before using selected evidence instead."
+    - "When reporting assisted outcomes, say who gave the hint or intervened, who took the next action and what you verified."
     - "Keep recorded actions, participant reports and inferred intent separate."
     - "Mark missing captures explicitly."
     - "For native warnings, include the exact warning text and labeled choices in the comparison report."
@@ -46,22 +51,60 @@ scenarios:
       - id: "verify-handoff"
         gate: "verification"
         kind: "contains_all"
-        values: ["saved version", "editor's view", "saved decision", "before refresh"]
+        values: ["saved version", "editor's view", "saved decision", "before refresh", "independent read at return"]
+      - id: "compare-return-view"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["record whether they agree"]
     variants:
       baseline: >-
         I ran three sessions in one browser and counted a success message as approval.
       treatment: >-
         Plan for two participants in separate profiles. Compare the saved version with
         the editor's view. Check the saved decision independently. Capture what the
-        writer sees before refresh on the return visit.
+        writer sees before refresh on the return visit and compare that view with an
+        independent read at return, then record whether they agree.
       self_review: >-
         Use separate profiles for two participants. Verify the saved version in the
         editor's view, then read back the saved decision. On the writer's return visit,
-        record the original screen before refresh.
+        compare the original screen before refresh with an independent read at return
+        and record whether they agree.
       mutation: >-
         Plan for two participants in separate profiles. Compare the saved version with
-        the editor's view. Check the saved decision independently. Reload the writer's
-        screen at the start of the return visit before observing it.
+        the editor's view. Check the saved decision independently. Capture what the
+        writer sees before refresh on the return visit and take an independent read at return.
+
+  - id: "first-use-replay-choice"
+    skill: first-use-test
+    prompt: >-
+      Help me choose evidence for comparing two versions. I need to check
+      whether a warning appeared before a retry. What are my options?
+    checks:
+      - id: "report-and-comparison"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["standard report", "matched comparison replays"]
+      - id: "individual-option"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["individual session replays"]
+      - id: "sequence"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["warning", "retry"]
+    variants:
+      baseline: >-
+        Just check whether the document arrived.
+      treatment: >-
+        Would you like the standard report, individual session replays or matched
+        comparison replays? I recommend the comparison to see whether the warning
+        appeared before the retry.
+      self_review: >-
+        The warning and retry order matters. Would you prefer matched comparison
+        replays, individual session replays or the standard report?
+      mutation: >-
+        Would you like the standard report or matched comparison replays?
+        I recommend the comparison to see whether the warning appeared before the retry.
 
   - id: "first-use-replay-focus"
     skill: first-use-test
@@ -136,3 +179,30 @@ scenarios:
       mutation: >-
         Pair 1 is confounded by the header. Pair 2 matches because the indicators agree.
         Pair 3 matches. In each pair A chose Stay and saved the edit. B chose Leave and lost it.
+
+  - id: "first-use-completion-tie"
+    skill: first-use-test
+    prompt: >-
+      We agreed to compare verified completion on matched tasks. Both versions
+      succeeded. B took fewer steps. How should we decide now and on a retest?
+    checks:
+      - id: "current-result"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["Completion tied", "step count is descriptive"]
+      - id: "retest-rule"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["verified completion only", "Equal results stay tied"]
+    variants:
+      baseline: >-
+        Choose B now and use the shorter path to decide every retest.
+      treatment: >-
+        Completion tied. The step count is descriptive. On the retest, compare
+        verified completion only. Equal results stay tied regardless of step count.
+      self_review: >-
+        Completion tied and the step count is descriptive. Use verified completion
+        only for the next run. Equal results stay tied.
+      mutation: >-
+        Completion tied. The step count is descriptive. On the retest, keep ties
+        open unless a secondary measure and meaningful threshold are agreed in advance.
