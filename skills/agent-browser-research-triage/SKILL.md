@@ -53,10 +53,10 @@ Prefer built-in web tools when:
 - The browser pass would cost more setup/context than it saves.
 
 If the user explicitly requests `agent-browser`, do not silently substitute
-another browser. Report that it is unavailable and ask whether an available
-interactive browser is acceptable. When the user requests an outcome rather
-than a specific tool, an available interactive browser may substitute if it can
-apply equivalent read-only controls; state which route was used.
+another browser. Check whether the CLI is callable first.
+If available, use it for the approved browser pass.
+If unavailable, report the failed check and ask before using another tool.
+Every substitute browser must support equivalent read-only controls.
 
 ## Define the browser pass
 
@@ -141,7 +141,10 @@ If none of those improve, fall back to built-in web research and note that
 
 ## Handle missing installation
 
-Do not install `agent-browser` automatically. Continue with built-in web tools
-when they can complete the task. Request installation approval only when the
-task depends on rendered interaction and no suitable browser capability is
-available, or when the user explicitly asks to set up `agent-browser`.
+Do not install `agent-browser` automatically. If the CLI is missing, point to
+the [official setup guide](https://github.com/vercel-labs/agent-browser).
+Leave installation and configuration to a separately authorized setup task.
+
+When the user requested only an outcome, use built-in web tools if they
+suffice. Otherwise, you may use an equivalent read-only browser for rendered
+interaction. State which route you used.

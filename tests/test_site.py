@@ -115,3 +115,14 @@ def test_catalog_keeps_detailed_guidance_in_canonical_docs() -> None:
     assert f"{REPOSITORY_URL}/blob/main/README.md#install-a-skill" in html
     assert f"{REPOSITORY_URL}/blob/main/README.md#agent-compatibility" in html
     assert 'href="./theme/LICENSE"' in html
+
+
+def test_catalog_and_readme_link_to_packaged_replay_guide() -> None:
+    guide = "skills/first-use-test/references/replays.md"
+    assert (ROOT / guide).is_file()
+    html = SITE_INDEX.read_text(encoding="utf-8")
+    assert f'href="{REPOSITORY_URL}/blob/main/{guide}"' in html
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    inventory, usage = readme.split("## Agent compatibility\n")
+    assert f"]({guide})" in inventory
+    assert f"]({guide})" in usage

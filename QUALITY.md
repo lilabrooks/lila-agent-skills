@@ -30,8 +30,8 @@ The full gate runs these checks in order:
 
 Use this tier only when the user explicitly asks for a `basic commit`, `quick
 commit`, or clearly asks to skip the full suite. Stage and inspect the intended
-tree first, then run `make basic-commit-check`. It performs the same
-credential scan and `git diff --cached --check`. Normal commit hooks still run.
+tree first, then run `make basic-commit-check`. It runs `make staged-secrets`
+and `git diff --cached --check`. Normal commit hooks still run.
 
 This tier omits Ruff, mypy, Yamllint, semantic skill validation, pytest, and
 coverage. Report those omissions with the resulting commit. CI still runs the
@@ -70,8 +70,8 @@ link.
 The installation examples use `scripts/link-skill.sh`. Tests run it with a
 temporary home and clone to check both hosts, repeated installs and conflicts.
 The catalog and README group the same packages by task. Tests compare the
-groups and package links against the checkout. Release links follow GitHub
-tags so publishing a new version needs no edit to the catalog.
+groups, package links and replay guide links against the checkout. Release
+links follow GitHub tags so publishing a new version needs no catalog edit.
 
 ### Cross-host skill packages
 
@@ -109,9 +109,11 @@ Document-start and line-length requirements are disabled: the optional
 prompts are intentionally readable as single scalar values.
 
 `scripts/check_skills.py` adds checks that a generic YAML linter cannot provide.
-It verifies package naming and frontmatter, relative references, executable
-script modes, optional OpenAI metadata and implicit-invocation policy constraints,
-and exact agreement between the root inventory and the skill directories.
+It verifies package naming and frontmatter, executable script modes, optional
+OpenAI metadata and implicit-invocation policy constraints, and exact agreement
+between the root inventory and the skill directories. Relative links in
+`SKILL.md` and Markdown guides under `references/` must resolve within the
+package from the directory containing the link.
 
 ### Tests and coverage
 
@@ -167,9 +169,10 @@ When the player changes, run `node tests/replay_smoke.cjs` separately with
 Python 3.10+ (`python3`), Chrome and the Node `playwright` package available.
 If Playwright is installed outside the checkout, set `NODE_PATH` to its
 parent `node_modules` directory. The check opens a temporary replay offline
-and exercises independent navigation, missing evidence, comparison limits,
-target placement, narrow-screen zoom and outcome attribution. Browser tooling
-is optional for contributors and isn't required to use the skill.
+and exercises Next, Previous and the slider on both sides of an unequal
+comparison. It also checks missing evidence, comparison limits, target
+placement, narrow-screen zoom and outcome attribution. Browser tooling is
+optional for contributors and isn't required to use the skill.
 
 Keep replay opt-in while its decision value is uncertain. On an already
 planned study with agreed capture, have a reviewer assess the report first,
@@ -292,16 +295,27 @@ validates the CFF schema itself when the file is pushed.
 Some skills rely on commands this repository does not ship. For example,
 `agent-browser-research-triage` requires `agent-browser`. Each such skill must
 check for the command and state any minimum version it requires. If the command
-is missing, the skill must show the documented installation step. It must never
-install the command itself.
+is missing, point to the official setup instructions. Leave installation and
+configuration to a separately authorized task. When a user explicitly requests
+`agent-browser`, ask before substituting another tool. Apply equivalent
+read-only controls to every browser used for research.
 
 The behavioral checks confirm that required instructions are present. CI does
 not run the external commands or check which versions a user has installed.
 
 ### Credential and privacy checks
 
-`scripts/check_secrets.py` scans tracked and non-ignored untracked files using
-the default detectors and filters of the detect-secrets version in `uv.lock`.
+`make secrets` scans tracked and non-ignored untracked files in the working
+tree. `make staged-secrets` scans the complete staged version of each changed
+file. Unstaged edits and untracked files stay outside the basic gate.
+
+`scripts/check_secrets.py --staged` reads the blob IDs from the cached diff
+and copies those bytes to a private temporary directory under their original
+relative paths. It scans symlink text without following the link. Deletions
+and submodule commits have no file contents to inspect. Unmerged paths and
+unreadable blobs fail the check.
+
+Both modes use the default detectors and filters of detect-secrets in `uv.lock`.
 Any reported finding fails the gate. Review each finding and remove sensitive
 values. For a confirmed false positive, prefer rewriting the line or use a
 line-specific allowlist comment, as on the scanner invocation in `Makefile`.
