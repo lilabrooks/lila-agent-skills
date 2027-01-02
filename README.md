@@ -50,7 +50,7 @@ Each release contains the skills available at its tag.
 
 | Skill | Purpose | Notes |
 | --- | --- | --- |
-| `first-use-test` | Find where simulated first-time users get stuck on real interfaces. | Compare what users think happened with the actual result. Test recovery from errors and check what the next person sees in a shared task. |
+| `first-use-test` | Find where simulated first-time users get stuck on real interfaces. | Compare expectations with outcomes during retries and handoffs. Optional [offline replays](skills/first-use-test/references/replays.md) show one session or compare two revisions. |
 | `verify-repository` | Check whether agents can work in a repository and what could block a commit or release. | Run the project’s checks and look for gaps in test coverage. Use the read-only audit script to spot setup problems. |
 
 ### Git and GitHub
@@ -95,11 +95,16 @@ Invoke `$first-use-test` in Codex or `/first-use-test` in Claude Code. Keep the
 Independent sessions require permission and a host that can isolate participants.
 A facilitator playing several roles counts as one walkthrough.
 
-The standard report includes selected evidence. When the order of actions
-could change a finding, you can opt into offline
-[session or comparison replays](skills/first-use-test/references/replays.md)
-before recording. The [generator](skills/first-use-test/scripts/replay.py)
-uses Python 3.10+ and its bundled template to embed the evidence in a single
+The standard report includes selected evidence. If the order of actions
+matters, ask for an [offline session or comparison replay](skills/first-use-test/references/replays.md)
+before recording.
+
+> Test both versions of the editor with disposable drafts. Does a first-time
+> writer see a warning before retrying a submission? Include an offline
+> comparison replay.
+
+The [replay generator](skills/first-use-test/scripts/replay.py) uses
+Python 3.10+ and its bundled template to embed the evidence in a single
 HTML file. Remove sensitive text and pixels before export. Keep the file private.
 
 This repository keeps shared instructions in [AGENTS.md](AGENTS.md).
@@ -133,6 +138,11 @@ replacing it. Standalone copies in `~/.codex/skills/` can drift from this clone.
 
 The link follows your checkout, including uncommitted changes. If a skill
 is retired, check the link target before removing the obsolete link.
+
+If you installed a skill by copying it, save any local edits before upgrading.
+Copy the entire skill directory, including its scripts, assets and references.
+For example, `first-use-test` needs both the generator and its HTML template
+to build replays.
 
 `agent-browser-research-triage` requires the separate
 [`agent-browser`](https://github.com/vercel-labs/agent-browser) CLI. The skill
