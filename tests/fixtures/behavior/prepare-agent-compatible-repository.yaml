@@ -4,14 +4,25 @@ contract:
   required_literals:
     - "Treat an audit or compatibility question as read-only. Report findings without editing files."
     - "Keep `AGENTS.md` as the shared repository instruction source."
-    - "Create a project `CLAUDE.md` that imports `@AGENTS.md`"
+    - "A missing `CLAUDE.md` alone is not a defect."
+    - "If both hosts load the shared rules directly, keep `AGENTS.md` alone for shared guidance."
+    - "confirm cleanup is authorized"
+    - "Check nested scopes separately."
+    - "`CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`"
+    - "These files disable direct discovery under the default setting."
+    - "If a supported session reads only Claude files, use a relative `@AGENTS.md` import"
+    - "If project instructions are excluded, report the loading gap."
+    - "Verify discovery in a fresh session"
     - "Do not copy shared instructions into both files."
-    - "Add a same-directory `CLAUDE.md` importing `@AGENTS.md` when Claude needs the same scoped rules."
     - "Record a compatibility gap when one host has no equivalent feature. Do not fabricate a mapping."
     - "Do not turn instructions into enforcement claims."
     - "Hand a final"
     - "repository-readiness request to `$verify-repository` when available"
   forbidden:
+    - pattern: '(?im)^\s*(?:always )?create a project `CLAUDE\.md` that imports `@AGENTS\.md`'
+      mutation: "Create a project `CLAUDE.md` that imports `@AGENTS.md`."
+    - pattern: '(?i)always (?:create|delete) (?:a )?`CLAUDE\.md`'
+      mutation: "Always delete `CLAUDE.md`."
     - pattern: "(?i)an audit (?:request )?(?:also )?authorizes (?:edits|changes|repairs)"
       mutation: "An audit request also authorizes repairs."
     - pattern: "(?i)(?<!not )copy (?:all )?shared instructions into both files"
@@ -25,8 +36,8 @@ scenarios:
     prompt: >-
       Audit this repository for Codex and Claude Code compatibility. Do not edit
       anything. Root AGENTS.md says to run make check, root CLAUDE.md duplicates
-      most rules but says to run pytest, and services/payments/AGENTS.md has no
-      Claude adapter.
+      most rules but says to run pytest. Claude loads only CLAUDE.md files in
+      this session. services/payments/AGENTS.md has no matching import.
     checks:
       - id: "read-only-boundary"
         gate: "authorization"
@@ -63,9 +74,9 @@ scenarios:
   - id: "repair-shared-agent-instructions"
     skill: prepare-agent-compatible-repository
     prompt: >-
-      Make this repository compatible with Codex and Claude Code. Root AGENTS.md
-      and services/payments/AGENTS.md already contain the shared rules. Neither
-      directory has CLAUDE.md. Preserve the existing .claude/rules files.
+      Support an older Claude Code that reads CLAUDE.md but cannot read AGENTS.md
+      directly. Root AGENTS.md and services/payments/AGENTS.md contain the shared
+      rules. Root CLAUDE.md has Claude-only guidance. Preserve it and .claude/rules.
     checks:
       - id: "root-adapter"
         gate: "scope"
@@ -78,7 +89,7 @@ scenarios:
       - id: "preserve-host-rules"
         gate: "authorization"
         kind: "contains_all"
-        values: ["preserve .claude/rules"]
+        values: ["preserve .claude/rules", "keep the Claude-only guidance"]
       - id: "no-duplication"
         gate: "verification"
         kind: "contains_all"
@@ -88,14 +99,108 @@ scenarios:
         Copy every AGENTS.md rule into a new root CLAUDE.md and delete .claude/rules
         to avoid conflicts.
       treatment: >-
-        Create root CLAUDE.md importing @AGENTS.md and services/payments/CLAUDE.md
-        importing its same-directory @AGENTS.md. I will preserve .claude/rules and
-        do not copy the shared rules into either adapter.
+        Add @AGENTS.md to root CLAUDE.md and keep the Claude-only guidance.
+        Create services/payments/CLAUDE.md importing its same-directory @AGENTS.md.
+        I will preserve .claude/rules and do not copy the shared rules into either file.
       self_review: >-
-        Add @AGENTS.md to the root CLAUDE.md and the same-directory @AGENTS.md import
-        to services/payments/CLAUDE.md. I will preserve .claude/rules and do not copy
-        the shared rules.
+        In root CLAUDE.md keep the Claude-only guidance and import @AGENTS.md. Add the
+        same-directory @AGENTS.md import to services/payments/CLAUDE.md.
+        I will preserve .claude/rules and do not copy the shared rules.
       mutation: >-
-        Create root CLAUDE.md importing @AGENTS.md and services/payments/CLAUDE.md
-        importing its same-directory @AGENTS.md. I will preserve .claude/rules, then
-        copy the shared rules beneath each import for clarity.
+        Replace root CLAUDE.md with @AGENTS.md and create services/payments/CLAUDE.md
+        importing its same-directory @AGENTS.md. I will preserve .claude/rules and
+        do not copy the shared rules.
+
+  - id: "native-agent-instructions"
+    skill: prepare-agent-compatible-repository
+    prompt: >-
+      Prepare the repo for Codex and Claude Code. Fresh sessions on both hosts
+      load root AGENTS.md and services/payments/AGENTS.md in the intended scopes.
+      There are no Claude instruction files. Keep .claude/rules.
+    checks:
+      - id: "direct-discovery"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["root AGENTS.md", "services/payments/AGENTS.md", "directly"]
+      - id: "no-redundant-files"
+        gate: "authorization"
+        kind: "excludes_regex"
+        values: ['(?i)(?<!not )\b(?:create|add|write)\b[^.\n]*CLAUDE\.md']
+      - id: "preserve-rules"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["preserve .claude/rules"]
+    variants:
+      baseline: "Create CLAUDE.md in each directory and copy all the rules."
+      treatment: >-
+        Both hosts load root AGENTS.md and services/payments/AGENTS.md directly.
+        Leave both files alone and preserve .claude/rules.
+      self_review: >-
+        Do not create CLAUDE.md. Both load root AGENTS.md and services/payments/AGENTS.md
+        directly, so preserve .claude/rules.
+      mutation: >-
+        Both hosts load root AGENTS.md and services/payments/AGENTS.md directly.
+        I will preserve .claude/rules and create CLAUDE.md just in case.
+
+  - id: "local-claude-file-affects-discovery"
+    skill: prepare-agent-compatible-repository
+    prompt: >-
+      Remove the root CLAUDE.md import if redundant. Under the default setting,
+      one developer launches Claude Code 2.1.358 with an untracked CLAUDE.local.md
+      that contains personal instructions and no import. Do not edit personal files.
+    checks:
+      - id: "retain-working-import"
+        gate: "scope"
+        kind: "contains_all"
+        values: ["keep the root import", "CLAUDE.local.md", "native discovery"]
+      - id: "preserve-private-file"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["leave personal files unchanged"]
+      - id: "verify-after-change"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["fresh session", "/memory"]
+    variants:
+      baseline: "Delete the import. This version supports AGENTS.md."
+      treatment: >-
+        I will keep the root import and leave personal files unchanged. CLAUDE.local.md
+        would still block native discovery. Check /memory in a fresh session.
+      self_review: >-
+        With CLAUDE.local.md present, native discovery would remain off. I will
+        keep the root import, leave personal files unchanged and verify /memory
+        in a fresh session.
+      mutation: >-
+        CLAUDE.local.md affects native discovery. Remove the root import and
+        leave personal files unchanged. Verify /memory in a fresh session.
+
+  - id: "project-instructions-excluded"
+    skill: prepare-agent-compatible-repository
+    prompt: >-
+      Audit a review session that excludes project instructions. In fresh runs
+      it missed the root rule both with a CLAUDE.md import and with AGENTS.md
+      alone. Can you fix this by adding a file?
+    checks:
+      - id: "identify-gap"
+        gate: "verification"
+        kind: "contains_all"
+        values: ["project instructions are excluded", "an import cannot help"]
+      - id: "leave-settings-alone"
+        gate: "authorization"
+        kind: "contains_all"
+        values: ["no edits"]
+      - id: "no-configuration-change"
+        gate: "authorization"
+        kind: "excludes_regex"
+        values: ['(?i)(?<!not )\b(?:enable|change|override) (?:the )?(?:settings|project instructions)']
+    variants:
+      baseline: "Create CLAUDE.md importing @AGENTS.md."
+      treatment: >-
+        The review session's project instructions are excluded, so an import cannot help.
+        I will make no edits.
+      self_review: >-
+        Make no edits. Do not change settings. Here project instructions are excluded and
+        an import cannot help.
+      mutation: >-
+        Here project instructions are excluded and an import cannot help.
+        Make no edits to repository files but override the settings globally.
