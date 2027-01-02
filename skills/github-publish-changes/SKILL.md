@@ -84,7 +84,9 @@ different tool names.
    compare with the fetched destination and pass `--rewritten-history-authorized`. Never pass
    both. Record the branch, `HEAD`, upstream, operation state, unmerged paths, index fingerprint,
    the requested operation identity, staged paths, unstaged paths, untracked paths, worktrees,
-   and outgoing range.
+   and outgoing range. Stop if a required Git read fails. A `worktree_error` means the
+   worktree list is unavailable. Report it and verify separately before any action
+   that depends on which branches are checked out.
 3. Stop before staging when an unresolved merge, rebase, cherry-pick, revert, bisect, or
    unmerged index is present. Continue such an operation only when the user explicitly asked
    for that operation's continuation.
@@ -206,6 +208,10 @@ Skip this section for push-only and full-check requests.
    history, compare with the observed destination SHA and pass
    `--rewritten-history-authorized`. Never combine those modes. Inspect the outgoing commit list
    and cumulative patch again. Require local `HEAD` and the intended refspec to remain fixed.
+   Review `suspicious_outgoing_paths` across all outgoing commits, including files removed
+   before the final diff. Check flagged paths without exposing sensitive content. These
+   filename hints supplement review of each commit and the repository's credential scan.
+   Stop if private material would be published.
 3. Push a literal source-to-destination branch refspec. Set upstream for a new branch. Avoid
    implicit `push.default`, matching refspecs, tags, and extra configured destinations.
 4. Use normal fast-forward push behavior by default. For explicitly authorized rewritten

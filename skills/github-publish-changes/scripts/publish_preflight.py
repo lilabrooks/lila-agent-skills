@@ -103,8 +103,7 @@ def text_or_none(completed: subprocess.CompletedProcess[bytes]) -> str | None:
 
 
 def nul_paths(completed: subprocess.CompletedProcess[bytes]) -> list[str]:
-    if completed.returncode != 0 or not completed.stdout:
-        return []
+    require_success(completed, "listing paths")
     return sorted(
         item.decode("utf-8", "surrogateescape")
         for item in completed.stdout.rstrip(b"\0").split(b"\0")
@@ -180,7 +179,7 @@ def active_operations(root: Path) -> list[str]:
 
 
 def unmerged_paths(root: Path) -> list[str]:
-    completed = run_git(root, "ls-files", "--unmerged", "-z", check=False)
+    completed = run_git(root, "ls-files", "--unmerged", "-z")
     paths: set[str] = set()
     for record in completed.stdout.rstrip(b"\0").split(b"\0"):
         if b"\t" in record:
@@ -199,6 +198,14 @@ def require_success(
     if completed.returncode != 0:
         raise GitError(git_failure(completed, action))
     return completed
+
+
+def head_value(root: Path, *args: str) -> str | None:
+    """Quiet HEAD probes return 1 for a detached HEAD or an unborn branch."""
+    result = run_git(root, *args, "HEAD", check=False)
+    if result.returncode == 1:
+        return None
+    return text_or_none(require_success(result, "inspecting HEAD"))
 
 
 def checkout_paths(root: Path) -> tuple[set[str], set[str], dict[str, str]]:
@@ -290,9 +297,11 @@ def checkout_fingerprint(root: Path) -> tuple[str | None, str | None]:
 
 def outgoing_range(
     root: Path, compare_sha: str | None, head: str | None
-) -> tuple[dict[str, int] | None, list[dict[str, str]], list[str], str | None]:
+) -> tuple[
+    dict[str, int] | None, list[dict[str, str]], list[str], list[str], str | None
+]:
     if not compare_sha or not head:
-        return None, [], [], "a commit comparison and HEAD are required"
+        return None, [], [], [], "a commit comparison and HEAD are required"
 
     try:
         count_result = require_success(
@@ -350,14 +359,29 @@ def outgoing_range(
             ),
             "listing outgoing paths",
         )
+        # Keep the endpoint diff separate. Walk every outgoing commit, including
+        # merge resolutions, so a later deletion cannot conceal an earlier path.
+        history = run_git(
+            root,
+            "log",
+            "--format=",
+            "--name-only",
+            "--no-renames",
+            "--diff-merges=first-parent",
+            "--root",
+            "-z",
+            f"{compare_sha}..{head}",
+            "--",
+        )
         return (
             {"behind": behind, "ahead": ahead},
             commits,
             nul_paths(paths_result),
+            suspicious_paths(nul_paths(history)),
             None,
         )
     except GitError as error:
-        return None, [], [], str(error)
+        return None, [], [], [], str(error)
 
 
 def suspicious_paths(paths: list[str]) -> list[str]:
@@ -413,19 +437,8 @@ def collect(
         run_git(root, "rev-parse", "--show-toplevel").stdout.decode().strip()
     )
     repository_root = Path(repository_root_text).resolve()
-    branch = text_or_none(
-        run_git(
-            repository_root,
-            "symbolic-ref",
-            "--quiet",
-            "--short",
-            "HEAD",
-            check=False,
-        )
-    )
-    head = text_or_none(
-        run_git(repository_root, "rev-parse", "--verify", "HEAD", check=False)
-    )
+    branch = head_value(repository_root, "symbolic-ref", "--quiet", "--short")
+    head = head_value(repository_root, "rev-parse", "--verify", "--quiet")
     upstream = text_or_none(
         run_git(
             repository_root,
@@ -487,33 +500,16 @@ def collect(
         checkout_fingerprint_sha256, checkout_fingerprint_error = None, None
 
     staged = nul_paths(
-        run_git(
-            repository_root,
-            "diff",
-            "--cached",
-            "--name-only",
-            "-z",
-            check=False,
-        )
+        run_git(repository_root, "diff", "--cached", "--name-only", "-z")
     )
-    unstaged = nul_paths(
-        run_git(repository_root, "diff", "--name-only", "-z", check=False)
-    )
+    unstaged = nul_paths(run_git(repository_root, "diff", "--name-only", "-z"))
     untracked = nul_paths(
-        run_git(
-            repository_root,
-            "ls-files",
-            "--others",
-            "--exclude-standard",
-            "-z",
-            check=False,
-        )
+        run_git(repository_root, "ls-files", "--others", "--exclude-standard", "-z")
     )
     operations = active_operations(repository_root)
     unmerged = unmerged_paths(repository_root)
-    remotes = sorted(
-        run_git(repository_root, "remote", check=False).stdout.decode().splitlines()
-    )
+    remotes = sorted(run_git(repository_root, "remote").stdout.decode().splitlines())
+    worktrees = run_git(repository_root, "worktree", "list", "--porcelain", check=False)
     remote = selected_remote
     remote_required = operation == "push"
 
@@ -521,13 +517,13 @@ def collect(
     comparison_required = operation == "push"
     selected_remote_exists = remote is None or remote in remotes
     safe_to_stage_or_commit = not operations and not unmerged
-    range_requested = compare_ref is not None or comparison_required
-    if range_requested:
-        ahead_behind_value, commits, outgoing_paths, range_error = outgoing_range(
-            repository_root, compare_sha, head
+    if compare_ref is not None or comparison_required:
+        ahead_behind_value, commits, outgoing_paths, flagged, range_error = (
+            outgoing_range(repository_root, compare_sha, head)
         )
     else:
         ahead_behind_value, commits, outgoing_paths, range_error = None, [], [], None
+        flagged = []
     outgoing_range_valid = range_error is None
 
     operation_identity_available = {
@@ -591,6 +587,7 @@ def collect(
         "ahead_behind": ahead_behind_value,
         "outgoing_commits": commits,
         "outgoing_paths": outgoing_paths,
+        "suspicious_outgoing_paths": flagged,
         "outgoing_range_valid": outgoing_range_valid,
         "outgoing_range_error": range_error,
         "active_operations": operations,
@@ -613,11 +610,12 @@ def collect(
         "unstaged_paths": unstaged,
         "untracked_paths": untracked,
         "suspicious_changed_paths": suspicious_paths(all_changed),
-        "worktrees": run_git(
-            repository_root, "worktree", "list", "--porcelain", check=False
-        )
-        .stdout.decode("utf-8", "replace")
-        .splitlines(),
+        "worktrees": worktrees.stdout.decode("utf-8", "replace").splitlines()
+        if not worktrees.returncode
+        else [],
+        "worktree_error": git_failure(worktrees, "listing worktrees")
+        if worktrees.returncode
+        else None,
     }
     return result
 

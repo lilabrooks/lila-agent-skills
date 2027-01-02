@@ -2,9 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import runpy
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
+import pytest
 from conftest import PREFLIGHT_SCRIPT, git, init_repository, run_python
 
 
@@ -220,6 +224,98 @@ def test_push_preflight_accepts_an_explicit_remote_and_commit_range(
     assert payload["candidate_index_tree_requested"] is False
     assert payload["checkout_fingerprint_requested"] is False
     assert payload["safe_for_requested_write"] is True
+
+
+def test_push_flags_transient_and_merge_paths_without_blocking(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    init_repository(root)
+    base = git(root, "rev-parse", "HEAD").stdout.strip()
+    git(root, "remote", "add", "origin", str(tmp_path / "remote.git"))
+    git(root, "switch", "-c", "side")
+    (root / ".env").write_text("placeholder\n", encoding="utf-8")
+    git(root, "add", ".env")
+    git(root, "commit", "-m", "add")
+    git(root, "rm", ".env")
+    git(root, "commit", "-m", "remove")
+    git(root, "switch", "main")
+    git(root, "merge", "--no-commit", "--no-ff", "side")
+    (root / "test file.pem").write_text("sample\n", encoding="utf-8")
+    git(root, "add", "test file.pem")
+    git(root, "commit", "-m", "merge")
+    before = repository_snapshot(root)
+
+    code, payload = preflight(
+        root,
+        "--operation",
+        "push",
+        "--remote",
+        "origin",
+        "--compare-ref",
+        base,
+        "--strict",
+    )
+
+    assert code == 0
+    assert payload["suspicious_changed_paths"] == []
+    assert payload["outgoing_paths"] == ["test file.pem"]
+    assert payload["suspicious_outgoing_paths"] == [".env", "test file.pem"]
+    assert repository_snapshot(root) == before
+
+
+@pytest.mark.parametrize(
+    ("command", "expected"),
+    [
+        (["symbolic-ref"], (1, "error")),
+        (["rev-parse", "--verify", "--quiet", "HEAD"], (1, "error")),
+        (["diff", "--cached"], (1, "error")),
+        (["diff", "--name-only"], (1, "error")),
+        (["ls-files", "--others"], (1, "error")),
+        (["ls-files", "--unmerged"], (1, "error")),
+        (["remote"], (1, "error")),
+        (["log"], (2, "outgoing_range_error")),
+        (["worktree", "list"], (0, "worktree_error")),
+    ],
+)
+def test_failed_git_reads_are_not_empty_results(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    command: list[str],
+    expected: tuple[int, str],
+) -> None:
+    expected_code, error_key = expected
+    root = tmp_path / "repo"
+    init_repository(root)
+    git(root, "remote", "add", "origin", str(tmp_path / "remote.git"))
+    original = subprocess.run
+
+    def fault(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        if args[3 : 3 + len(command)] == command:
+            return subprocess.CompletedProcess(args, 128, b"", b"simulated failure")
+        return original(args, **kwargs)
+
+    main = runpy.run_path(str(PREFLIGHT_SCRIPT))["main"]
+    monkeypatch.setattr(subprocess, "run", fault)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            str(PREFLIGHT_SCRIPT),
+            "--root",
+            str(root),
+            "--operation",
+            "push",
+            "--remote",
+            "origin",
+            "--compare-ref",
+            "HEAD",
+            "--strict",
+        ],
+    )
+    assert main() == expected_code
+    payload = json.loads(capsys.readouterr().out)
+    assert payload[error_key] == "simulated failure"
+    assert bool(payload.get("safe_for_requested_write")) == (expected_code == 0)
 
 
 def test_push_preflight_rejects_behind_and_divergent_history(tmp_path: Path) -> None:

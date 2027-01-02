@@ -108,14 +108,20 @@ Do not switch branches over user-owned changes when Git cannot preserve them saf
 
 Recheck each tip immediately before deletion. Require it to equal the recorded SHA.
 
-Delete the remote branch with a literal branch name, then confirm the server ref is absent:
+If the remote branch still exists, bind deletion to its originally reviewed full SHA.
+Use the exact branch ref for both the lease and the deletion so an intervening push
+or a tag with the same name cannot be deleted.
 
 ```bash
-git push <remote> --delete <candidate>
+git push --no-follow-tags --force-with-lease=refs/heads/<candidate>:<recorded-sha> <remote> :refs/heads/<candidate>
 git ls-remote --heads <remote> refs/heads/<candidate>
 ```
 
-Delete the local branch with Git's merged check first:
+Stop on a mismatch, a rejected push or an unsuccessful absence check. Never refresh
+the lease to retry a deletion. If GitHub already removed the branch, verify its
+absence and use the merged pull request's recorded head to assess the local tip.
+
+Recheck the local tip and try Git's merged check first:
 
 ```bash
 git branch -d <candidate>
