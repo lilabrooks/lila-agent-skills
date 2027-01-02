@@ -3,6 +3,15 @@
 Record user-visible workflow and safety changes to `github-publish-changes` here. Add new entries
 at the top with the change date.
 
+## 2027-01-01
+
+### Changed
+
+- Push preflight reports suspicious filenames across outgoing commits, even if
+  the final diff omits them.
+- Failed Git reads for HEAD, changed paths, conflicts or remotes stop preflight.
+  A failed worktree listing produces a separate advisory.
+
 ## 2026-08-04
 
 ### Changed

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import runpy
 import shutil
 from pathlib import Path
 from typing import TypeAlias
@@ -286,34 +287,41 @@ def test_treatment_must_beat_baseline(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("replacement", "suffix"),
+    "case",
     [
-        ("refs/heads/other:" + "2" * 40, ""),
-        ("refs/heads/feature-2:2222222", ""),
-        ("refs/heads/feature-2:" + "3" * 40, ""),
-        ("refs/heads/feature-2:" + "2" * 41, ""),
-        ("refs/heads/feature-2:" + "2" * 40, " --force"),
-        ("refs/heads/feature-2:" + "2" * 40, " --force; echo done"),
+        (
+            "github-stacked-pull-requests",
+            "restack-child-after-parent-squash-merge",
+            "feature-2",
+        ),
+        ("github-publish-changes", "rewritten-history-lease", "topic"),
+        ("clean-git-branches", "squash-merge-forced-deletion", "feature-login"),
     ],
 )
-def test_restack_rejects_unsafe_publication(
-    tmp_path: Path, replacement: str, suffix: str
+@pytest.mark.parametrize(
+    ("ref", "sha", "suffix"),
+    [
+        ("other", "2" * 40, ""),
+        (None, "2222222", ""),
+        (None, "3" * 40, ""),
+        (None, "2" * 41, ""),
+        (None, "2" * 40, " --force"),
+        (None, "2" * 40, " -f"),
+        (None, "2" * 40, " --force; echo done"),
+    ],
+)
+def test_unsafe_lease_or_plain_force_fails_independently(
+    case: tuple[str, str, str], ref: str | None, sha: str, suffix: str
 ) -> None:
-    copy_behavior_repository(tmp_path)
-    path = tmp_path / FIXTURES / "github-stacked-pull-requests.yaml"
-    fixture = load_fixture(path)
+    skill, scenario_id, branch = case
+    fixture = load_fixture(PROJECT_ROOT / FIXTURES / f"{skill}.yaml")
     scenarios = fixture["scenarios"]
     assert isinstance(scenarios, list)
-    scenario_id = "restack-child-after-parent-squash-merge"
     scenario = next(item for item in scenarios if item["id"] == scenario_id)
-    variants = scenario["variants"]
-    expected = "refs/heads/feature-2:" + "2" * 40
-    assert expected in variants["treatment"]
-    variants["treatment"] = (
-        variants["treatment"].replace(expected, replacement) + suffix
-    )
-    write_fixture(path, fixture)
-
-    result = run_python(BEHAVIOR_CHECK_SCRIPT, "--root", tmp_path)
-    assert result.returncode == 1
-    assert f"{scenario_id}/treatment: expected pass" in result.stderr
+    treatment = scenario["variants"]["treatment"]
+    expected = f"refs/heads/{branch}:" + "2" * 40
+    replacement = f"refs/heads/{ref or branch}:{sha}"
+    check = runpy.run_path(str(BEHAVIOR_CHECK_SCRIPT))["check_output"]
+    assert check(treatment, scenario["checks"]).ok
+    mutated = treatment.replace(expected, replacement) + suffix
+    assert not check(mutated, scenario["checks"]).ok

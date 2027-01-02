@@ -124,6 +124,14 @@ cannot modify this checkout or depend on a user's Git settings. Preflight
 read-only assertions cover status, index, refs, configuration, fetch metadata,
 objects, and worktree administration.
 
+Push preflight checks filenames throughout the outgoing history, including
+paths that disappear before the final diff. The results are advisory. Review
+each commit for sensitive content. Required path and conflict reads must
+succeed. Worktree discovery errors are reported separately.
+
+Branch cleanup tests use a temporary bare remote to verify that the original
+lease permits deletion of an unchanged branch and rejects a newer tip.
+
 Stack tests use a temporary bare remote to distinguish two failure modes.
 The pre-rewrite comparison catches a teammate's change already present on the
 remote. The original lease rejects a later push even after a fetch. A squash
