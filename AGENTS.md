@@ -37,9 +37,10 @@ Use the verification tier named by the user:
   behavioral contracts, formats and checks Python, validates YAML, runs tests,
   scans for probable credentials, and checks the working diff.
 - For an explicit `basic commit` or `quick commit`, stage and inspect the exact
-  intended tree, then run `make basic-commit-check`. This tier scans for probable
-  credentials and checks the cached diff for whitespace errors. Keep normal
-  commit hooks and report that the full suite was skipped.
+  intended tree, then run `make basic-commit-check`. This tier scans the staged
+  versions of changed files for probable credentials and checks the cached diff
+  for whitespace errors. Keep normal commit hooks and report that the full
+  suite was skipped.
 
 Also use any Agent Skills validator supplied by the active host during a full
 check and run shell syntax checks when shell scripts change.
