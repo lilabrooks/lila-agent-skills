@@ -54,6 +54,8 @@ Read [Running and comparing sessions](references/sessions.md) for the participan
 
 Reconcile the planned cases using the outcome table in [Running and comparing sessions](references/sessions.md). Count each attempt once. Show unverified outcomes separately from verified successes. Use the relevant denominator for each observation. Never turn repeated tasks into independent people.
 
+For native warnings, compare the first views, including visible save or sync indicators and any writes in flight. Flag mismatches before interpreting choices. Retain verified decisions and outcomes.
+
 Compare matched cases, then differences between users, surfaces and conditions. Report whether contrasting personas actually made different choices. Preserve disagreements and uneventful results. Explain what changed, alternative explanations and untested cases. For each recommendation give the evidence, consequence and a small check that would show whether the change helped. Distinguish product issues from skill or harness issues. Leave room for no change.
 
 Provide a concise decision, role-by-condition results, limitations and a redacted evidence trail. Simulated users cannot estimate human success rates, preferences, accessibility compliance or real wait tolerance. Keep follow-up changes and fresh retests separate from the original sample.
