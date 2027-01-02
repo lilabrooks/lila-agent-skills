@@ -194,7 +194,8 @@ An explicit `basic commit` or `quick commit` uses the smaller staged-tree gate:
 make basic-commit-check
 ```
 
-That gate checks probable credentials and staged whitespace only. See
+That gate scans each changed file as staged for probable credentials and
+checks the staged diff for whitespace errors. See
 [QUALITY.md](QUALITY.md) for supported Python versions, coverage policy, tool
 exceptions, and the full verification design.
 
