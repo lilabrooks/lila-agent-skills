@@ -186,7 +186,7 @@ checks score fixture text. They cannot enforce permissions on a Git server.
 The fixtures cover every current repository skill. They check verification tier
 selection, exact refspecs and force leases, strict push exception modes,
 pull-request merge-method selection, exact head-SHA guards, merge-state
-verification, shared agent-instruction imports, nested scope,
+verification, native `AGENTS.md` discovery, fallback imports, nested scope,
 audit-versus-repair boundaries, repository-readiness uncertainty, read-only
 branch and repository audits, explicit cross-skill handoffs, README evidence and
 edit boundaries, rendered-view claims, table-of-contents and relative-link

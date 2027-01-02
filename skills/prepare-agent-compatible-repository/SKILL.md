@@ -5,8 +5,8 @@ description: Audit, create, and reconcile repository instructions and agent-faci
 
 # Prepare an agent-compatible repository
 
-Create a compact shared instruction layer, add the smallest host adapters needed by Codex and
-Claude Code, and verify that both agents receive equivalent repository facts and commands.
+Keep shared guidance in one file. Check how Codex and Claude Code load it in the directories
+where people work. Preserve intentional differences between hosts.
 
 ## Boundaries
 
@@ -43,35 +43,37 @@ supports only one host or stores equivalent guidance elsewhere.
 
 ## 2. Use one shared instruction source
 
-Keep `AGENTS.md` as the shared repository instruction source. Put facts and rules needed by both
-agents there: repository layout, setup, commands, code conventions, verification, safety boundaries,
-generated-file policy, and Git expectations.
+Keep `AGENTS.md` as the shared repository instruction source. Prefer direct loading.
+A missing `CLAUDE.md` alone is not a defect. Check the supported versions, launch directory,
+settings, enabled plugins and invocation flags for each intended session, including automation.
 
-Create a project `CLAUDE.md` that imports `@AGENTS.md`:
+- [Codex](https://developers.openai.com/codex/guides/agents-md/) checks directories from
+  the project root to the launch directory. A nonempty `AGENTS.override.md` takes precedence
+  over `AGENTS.md` in that directory. Check overrides for shared rules they may hide.
+- [Claude Code](https://code.claude.com/docs/en/memory#agentsmd) supports native `AGENTS.md`
+  discovery from v2.1.277. Check the launch directory and its ancestors for project
+  `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` files.
+  These files disable direct discovery under the default setting.
+  User-level `~/.claude/CLAUDE.md` and `.claude/rules/` alone do not.
+- Check nested scopes separately. For example, start Codex in `services/payments` to test
+  that directory's rules. In native mode Claude can also load nested `AGENTS.md` when it
+  reads a file there. Check for Claude files in that directory before assuming it does.
 
-```markdown
-@AGENTS.md
+Choose the smallest change supported by the evidence.
 
-## Claude Code
-
-<!-- Claude-specific instructions only, when needed. -->
-```
-
-Do not copy shared instructions into both files. Preserve one editable copy and keep the adapter
-small. Prefer the import over a symlink for repositories used across operating systems and tooling
-that may not preserve symlinks.
-
-Apply the same pattern to nested scopes:
-
-- Let a nested `AGENTS.md` own shared instructions for its directory tree.
-- Add a same-directory `CLAUDE.md` importing `@AGENTS.md` when Claude needs the same scoped rules.
-- Keep nested adapters free of parent instructions that each host already loads.
-- Check import paths relative to the importing file and reject missing targets or import cycles.
-- Treat `AGENTS.override.md` as a Codex-specific override surface. Provide explicit Claude-side
-  guidance only when that override expresses behavior Claude also needs.
-
-Preserve an intentional standalone `CLAUDE.md` when it contains genuinely Claude-specific guidance.
-Reconcile duplicated shared content only after comparing meaning, scope, and precedence.
+- If both hosts load the shared rules directly, keep `AGENTS.md` alone for shared guidance.
+  Preserve Claude-specific instructions and personal files. Before removing an import-only
+  file, confirm cleanup is authorized and supported sessions can load the shared rules
+  without it. Check that no other file imports it.
+- If a supported session reads only Claude files, use a relative `@AGENTS.md` import in
+  the same directory's `CLAUDE.md` for each affected scope. For example, an older client
+  may need this fallback. If a project Claude file already exists, add the import there
+  using the correct relative path, such as `@../AGENTS.md` in `.claude/CLAUDE.md`.
+  Preserve existing Claude-specific guidance and reject missing targets or import cycles.
+  Do not copy shared instructions into both files.
+- If project instructions are excluded, report the loading gap. Adding an import cannot
+  fix a session that ignores both files. Leave settings unchanged. When discovery is
+  uncertain, report what remains unverified before recommending a file change.
 
 ## 3. Write useful shared guidance
 
@@ -115,8 +117,8 @@ Check and report:
 
 1. **Discovery:** each host can discover its root and nested instruction files in the intended
    working directories.
-2. **Shared content:** `CLAUDE.md` imports the applicable `AGENTS.md`, with no stale duplicated
-   shared rules.
+2. **Shared content:** each host receives the applicable rules directly or through a verified
+   import, with no stale duplicated rules.
 3. **Scope:** nested rules reach the same files, and host-specific overrides do not silently change
    shared policy.
 4. **Commands:** documented setup and verification commands exist, are non-interactive where
@@ -137,10 +139,11 @@ every instruction.
 ## 6. Reconcile safely
 
 1. Make the smallest edits that establish the shared-source pattern and preserve existing meaning.
-2. Keep repository-wide rules in the root `AGENTS.md`; move host-only content to the corresponding
-   adapter without widening its scope.
-3. Add nested adapters only where nested shared instructions exist or a host-specific rule needs
-   that scope.
+2. Keep repository-wide rules in the root `AGENTS.md`. Keep host-only content in the
+   appropriate host file without widening its scope. If a new `CLAUDE.md` would prevent
+   direct discovery, import the shared instructions it would hide.
+3. Recheck affected scopes after adding or removing a Claude file. A change at the root can
+   change which nested files Claude reads.
 4. Preserve comments, local conventions, and valid settings. Do not replace an entire instruction
    file merely to normalize formatting.
 5. Leave hooks, permission rules, CI, dependency files, and global configuration unchanged unless
@@ -154,9 +157,12 @@ and ignore behavior. Run the repository's documented checks when the request inc
 readiness verification. Request authorization before checks that need network access, credentials,
 external writes, or destructive cleanup.
 
-When either host is already available, use its read-only diagnostics to confirm loaded instruction
-sources when that can be done without changing configuration or consuming unapproved external
-resources. Otherwise report static verification only.
+Verify discovery in a fresh session for each supported launch mode when authorized.
+Check a distinctive repository rule at the root and in an affected subdirectory. In interactive
+Claude Code v2.1.280 or later, look for the `AGENTS.md` path in `/memory`. Earlier versions
+can omit directly loaded files from that list. A prompt containing the rule cannot prove
+automatic loading. When a check would require unavailable tools, configuration changes or
+unapproved external resources, report static verification only.
 
 Report the files inspected and changed, the shared-source arrangement, host-specific differences,
 commands verified, remaining gaps, documentation freshness, and final worktree state. Hand a final

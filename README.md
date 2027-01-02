@@ -43,7 +43,7 @@ Each release contains the skills available at its tag.
 
 | Skill | Purpose | Notes |
 | --- | --- | --- |
-| `prepare-agent-compatible-repository` | Keep project rules consistent across Codex and Claude Code. | Put shared rules in `AGENTS.md` and import them in `CLAUDE.md`. Preserve intentional differences between the tools. |
+| `prepare-agent-compatible-repository` | Keep project rules consistent across Codex and Claude Code. | Share rules in `AGENTS.md`. Check how each tool loads them before adding a Claude-specific file. |
 | `write-repository-readme` | Help new users understand your project and get it running. | Write or revise the README, verify the setup commands and links, and check how the page renders on desktop and mobile. |
 
 ### Testing and verification
@@ -95,8 +95,14 @@ Invoke `$first-use-test` in Codex or `/first-use-test` in Claude Code. Keep the
 Independent sessions require permission and a host that can isolate participants.
 A facilitator playing several roles counts as one walkthrough.
 
-This repository keeps shared agent instructions in [AGENTS.md](AGENTS.md). The
-root [CLAUDE.md](CLAUDE.md) imports those instructions for Claude Code.
+This repository keeps shared instructions in [AGENTS.md](AGENTS.md).
+[Codex](https://developers.openai.com/codex/guides/agents-md/) reads it directly.
+[Claude Code 2.1.277 and later](https://code.claude.com/docs/en/memory#agentsmd)
+can do the same. By default, a project `CLAUDE.md`, `.claude/CLAUDE.md` or
+`CLAUDE.local.md` in the working directory or an ancestor switches off direct
+loading. If you need a project `CLAUDE.md` or support an older Claude client,
+import `@AGENTS.md` from a root `CLAUDE.md`. On Claude Code 2.1.280 or later,
+check for the `AGENTS.md` path in `/memory` in a fresh session.
 
 ## Install a skill
 
