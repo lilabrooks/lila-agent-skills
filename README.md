@@ -21,6 +21,13 @@ may point to supporting references, scripts, or assets.
 
 ## Skill inventory
 
+<a href="docs/diagrams/skills-map.svg">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/diagrams/skills-map-mobile.svg">
+    <img src="docs/diagrams/skills-map.svg" width="100%" alt="Open the full-size map of all 12 skills grouped by task, from planning and research to building, testing and Git workflows.">
+  </picture>
+</a>
+
 The [catalog](https://lilabrooks.github.io/lila-agent-skills/) follows `main`.
 For a fixed version, see the [tagged releases](https://github.com/lilabrooks/lila-agent-skills/releases).
 Each release contains the skills available at its tag.
