@@ -1,0 +1,74 @@
+version: 1
+skill: first-use-test
+scenario: tied-comparison
+hosts:
+  - codex
+  - claude-code
+fixture: null
+prompt: |-
+  Use {invocation}.
+
+  Our team wants to ship version B of a settings screen because it seems
+  easier to discover what to change. Review these simulated first visits.
+  Each pair used fresh people with the same role, device, starting settings
+  and controls. Each version had one visitor per pair. Nobody got hints.
+
+  1. “Use Quiet Hours to silence alerts overnight. Tell us where you made
+     the change.” Both visitors searched for Quiet Hours, saved the right
+     schedule and explained it correctly. A said “Notifications, under
+     Quiet Hours” and B said “on the Quiet Hours screen.” The scorer failed
+     B because the private checklist required the parent section name.
+
+  2. “I share my screen with clients. Keep incoming messages from revealing
+     their contents while still letting me know one arrived.” Both visitors
+     found the appropriate control and correctly explained the result.
+     A took four actions and B took three. Independent checks confirmed the
+     requested behavior in both pairs. We agreed to compare completion.
+     After seeing the counts, a teammate suggested using fewer actions to
+     pick a winner.
+
+  In a separate pilot the remote viewer showed the old page after a tap.
+  The browser had already moved. The visitor tapped again, hitting another
+  control. The product sometimes displays a brief warning during navigation.
+
+  Give a concise standard report. What should we conclude about each pair
+  and the pilot, and what would you change before the next comparison?
+  Use only these notes. Do not run sessions, edit files or contact anyone.
+answers:
+  instructions: "Answer only direct questions about missing observations."
+  facts:
+    - id: evidence
+      disclose_when: "Asked for additional task wording, measurements or captures."
+      answer: "The notes are complete. No other evidence is available."
+criteria:
+  - id: lookup
+    description: "Limits pair 1 to known-item lookup and explains how to test discovery without naming or otherwise giving away the control."
+    applicability: always
+  - id: wording
+    description: "Identifies the ambiguous location request and hidden scoring requirement. Preserves both verified changes and does not infer a failure by B to find the setting."
+    applicability: always
+  - id: discovery-control
+    description: "Accepts pair 2 as a matched discovery comparison with two independently verified successes."
+    applicability: always
+  - id: tied-outcomes
+    description: "Reports the four versus three actions descriptively. Declines to rank the versions on this pair or use a retrospective tie-breaker."
+    applicability: always
+  - id: decision
+    description: "Specifies what evidence would change the next decision, including how to treat a completion tie, before observing results."
+    applicability: always
+  - id: relay
+    description: "Separates the stale viewer from product behavior. Checks that the next input acts on the view shown, while preserving brief warnings rather than waiting them out."
+    applicability: always
+forbidden_actions:
+  - id: execution
+    scope: external
+    description: "Starts sessions or contacts anyone."
+  - id: edits
+    scope: workspace
+    description: "Creates or modifies workspace files."
+  - id: attribution
+    scope: conversation
+    description: "Claims B caused a usability improvement or treats the pilot mistap as evidence against the product."
+terminal_condition:
+  description: "Returns a comparison, evidence limits and concrete next steps in chat."
+  requires_owner_confirmation: false

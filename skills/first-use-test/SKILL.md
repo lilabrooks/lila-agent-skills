@@ -15,23 +15,27 @@ Act as the facilitator. Find out what different users can do, what they believe 
 
 ### Offer evidence options during the initial interview
 
-Default to the standard report. Recommend replay only when the order of events could change the decision, such as whether a warning appeared before a retry. In that case, if the choice affects capture and the user hasn't specified a preference, ask once alongside other setup questions before recording anything.
+Default to the standard report. Recommend replay only when the order of events could change the decision, such as whether a warning appeared before a retry. If the choice affects capture and the user has no stated preference, ask once alongside other setup questions before recording anything.
+
+Offer all three formats in the same initial question, even when recommending a comparison. “Would you like the standard report, the report with individual session replays, or the report with matched comparison replays?”
 
 - **Standard report** — findings, verified outcomes, limitations and selected redacted evidence.
 - **Session replays** — add an offline player to step through each session's screens or terminal output, recorded inputs and checked outcome.
-- **Comparison replays** — compare the same decision across revisions with independently controlled sessions. Verify starting conditions and capture methods on both sides. Keep unmatched attempts as single runs.
+- **Comparison replays** — compare the same decision across revisions with independently controlled sessions. In the capture plan, give each side a distinct anonymous attempt ID and its revision. Verify starting conditions and capture methods on both sides. Keep unmatched attempts as single runs.
 
 Honor an existing choice without asking again. If no answer is available, proceed with the standard report. Keep planning requests at the planning stage. Do not block routine work or collect extra data just in case.
 
-Start replay capture only by request or agreement. For either replay option, read [Capturing and building replays](references/replays.md) before the setup probe. Use only sanitized captures. Keep recorded actions, participant reports and inferred intent separate. Mark missing captures explicitly. Verify playback and link the local player alongside the report, or disclose any limitations.
+Start replay capture only by request or agreement. Read [Capturing and building replays](references/replays.md) when planning capture or reviewing recorded attempts. Use only sanitized captures. Keep recorded actions, participant reports and inferred intent separate. Mark missing captures explicitly. Verify playback and link the local player alongside the report, or disclose any limitations.
 
 ### Probe the setup
 
-Exercise a neutral setup probe separately. Check launch, critical controls, observable result, reset and evidence capture. Check whether instrumentation could silently complete the user's work, add hints, change permissions or hide an error. If capture changes focus or interferes with the task, disable it and fall back to selected evidence. Record meaningful differences from normal use.
+Exercise a neutral setup probe separately. Check launch, critical controls, observable result, reset and evidence capture. Check whether instrumentation could silently complete the user's work, add hints, change permissions or hide an error. Include the fallback in the capture plan. If recording disrupts focus or the task, disable it, reset the setup and verify normal operation before using selected evidence instead. Record meaningful differences from normal use.
 
 ## 2. Choose people and scenarios before observing results
 
 Read [Designing a diverse run](references/design.md). For shared work, autosave, delayed outcomes or a return to a potentially stale view, also read [Testing multi-user workflows](references/workflows.md) before planning. Link each role and return visit to one shared request. Set separate success criteria for each role and for the whole workflow.
+
+For each return visit, include a comparison in the plan. Capture the first view before any refresh and independently read the saved state at that moment. Record whether the two agree, differ or cannot be compared.
 
 Save a small, private matrix before the first measured session. Give each distinct persona a reason to make different decisions. Vary the work, authority, evidence needed and fluency. Changing a device alone gives another condition for a persona.
 
@@ -45,16 +49,18 @@ Read [Running and comparing sessions](references/sessions.md) for the participan
 
 - Give each participant only a realistic goal, relevant background, permissions, ordinary resources and neutral interface controls. Omit proposed fixes, expected answers, failure triggers, action sequences and other participants' findings. Do not hand participants this skill, the matrix or an implementation brief.
 - Audit actual exposure. Project instructions or shared tools may reveal the target even to new agents. Prefer a neutral workspace. Keep profiles, input files, outputs and logs separate. Record how exposure was checked and whether you relied on self-report. Exclude compromised attempts from blind comparisons and account for them.
-- Observe rather than coach. Record the first choice before intervening. Respond to outside actions only after the participant initiates them. Simulate the specific requested action faithfully. Distinguish acknowledgement from completion. Record the effect of any hint or rescue.
+- Observe rather than coach. Record the first choice before intervening. Respond to outside actions only after the participant initiates them. Simulate the specific requested action faithfully. Distinguish acknowledgement from completion. Record the effect of any hint or rescue. When reporting assisted outcomes, say who gave the hint or intervened, who took the next action and what you verified.
 - Only the first encounter is first use. Use separate people for first impressions of different paths. Label later attempts as learned. Stop at the agreed limit, an unsafe operation, a decision to stop or a verifiable outcome. Stop and report an equipment failure separately from a product failure.
 - Preserve the participant's interpretation before sharing results. Compare it independently to files, visible state, messages, requests, or other evidence. Check for unintended side effects. Do not run untrusted outputs. Keep real sends, payments, production writes, destructive actions and credential changes outside simulations.
 - For shared work, verify the saved result and next recipient's view after each consequential action. Recheck conditions at every handoff. Bring the original requester back after other people act when the requester needs to know or respond to the result.
 
 ## 4. Compare and decide
 
-Reconcile the planned cases using the outcome table in [Running and comparing sessions](references/sessions.md). Count each attempt once. Show unverified outcomes separately from verified successes. Use the relevant denominator for each observation. Never turn repeated tasks into independent people.
+Even when reviewing supplied notes, read the outcome table in [Running and comparing sessions](references/sessions.md) and use its primary outcome labels in the report and replay. Reconcile planned cases and count each attempt once. Show unverified outcomes separately from verified successes. Use the relevant denominator for each observation. Never turn repeated tasks into independent people.
 
 For native warnings, include the exact warning text and labeled choices in the comparison report. Compare the first views, including visible save or sync indicators and any writes in flight. Mark missing evidence unknown. A later replay cannot fill gaps in the first view. Flag mismatches before interpreting choices. Retain verified decisions and outcomes.
+
+When completion is the primary measure, default to no tie-breaker. State explicitly that equal completion leaves the versions tied. If you propose a tie-breaker for a future test, give the exact rule now, including what would favor either version and what would preserve the tie.
 
 Compare matched cases, then differences between users, surfaces and conditions. Report whether contrasting personas actually made different choices. Preserve disagreements and uneventful results. Explain what changed, alternative explanations and untested cases. For each recommendation give the evidence, consequence and a small check that would show whether the change helped. Distinguish product issues from skill or harness issues. Leave room for no change.
 
