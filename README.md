@@ -57,10 +57,10 @@ Each release contains the skills available at its tag.
 
 | Skill | Purpose | Notes |
 | --- | --- | --- |
-| `github-publish-changes` | Commit and push only the changes you mean to share. | Verify exactly what’s staged. Pull requests, releases, and history rewrites require separate approval. |
+| `github-publish-changes` | Verify what’s staged and push only the changes you mean to share. | The skill flags suspicious filenames across outgoing commits, even if a later commit deletes the file. Pull requests, releases, and history rewrites require separate approval. |
 | `github-stacked-pull-requests` | Plan and recover dependent pull requests. | Identify native stacks and manual chains. Verify the child’s changes and get explicit permission before rewriting a remote branch. |
 | `github-merge-pull-request` | Merge only the version of a pull request you reviewed. | Check approvals and CI, then stop if the latest commit changes. Queuing, bypassing checks, and deleting branches require separate approval. |
-| `clean-git-branches` | See which local and remote branches are safe to delete, even after a squash merge. | Check for unmerged work and open pull requests. Verify deletions and check that the default branch matches its remote. |
+| `clean-git-branches` | See which local and remote branches are safe to delete, even after a squash merge. | Check for unmerged work and open pull requests. Remote deletion stops if someone pushes new work after your review. Verify deletions and confirm the default branch matches its remote. |
 
 ## Agent compatibility
 
