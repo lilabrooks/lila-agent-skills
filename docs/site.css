@@ -54,6 +54,21 @@
   margin-top: 24px;
 }
 
+@media (max-width: 760px), (max-width: 1024px) and (pointer: coarse) {
+  .install-card pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    -webkit-hyphens: none;
+    hyphens: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .install-card .compact-code-frame pre {
+    padding-inline: 10px;
+  }
+}
+
 @media (min-width: 1080px) {
   .project-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
