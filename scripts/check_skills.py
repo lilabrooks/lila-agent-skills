@@ -95,8 +95,15 @@ def link_target(raw_target: str) -> str:
 def validate_relative_links(
     skill_dir: Path, skill_file: Path, findings: Findings
 ) -> None:
-    text = skill_file.read_text(encoding="utf-8")
     package_root = skill_dir.resolve()
+    if not skill_file.resolve().is_relative_to(package_root):
+        findings.add(skill_file, "linked document escapes the skill package")
+        return
+    try:
+        text = skill_file.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        findings.add(skill_file, f"cannot read file: {exc}")
+        return
     for raw_target in LINK_PATTERN.findall(text):
         target = link_target(raw_target)
         if (
@@ -305,6 +312,9 @@ def validate_repository(root: Path) -> list[str]:
     directories = skill_directories(root, findings)
     for skill_dir in directories:
         validate_frontmatter(skill_dir, findings)
+        for guide in sorted((skill_dir / "references").rglob("*.md")):
+            if guide.is_file():
+                validate_relative_links(skill_dir, guide, findings)
         validate_openai_metadata(skill_dir, findings)
         validate_script_modes(skill_dir, findings)
     validate_inventory(root, (path.name for path in directories), findings)
