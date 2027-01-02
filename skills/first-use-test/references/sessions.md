@@ -13,11 +13,22 @@ Explain neutral operation of a remote if essential, without naming the product c
 ## Match the surface to the job
 
 - **Web or desktop.** Prefer isolated real windows or browser contexts. Supply a URL or a screenshot remote with coordinate, keyboard and scrolling controls. Visible labels and accessibility output are valid when appropriate. Keep DOM internals, automation selectors, source files, network traces and scenario switches with the facilitator. A focused control is not proof of submission. Confirm state change and the number of consequential requests.
-- **Native warnings.** When a choice could discard work or cause another consequential change, trigger the real warning on a disposable copy before testing. Check the participant's view for the actual message and labeled choices, then verify each choice's effect. Watch for automatic dismissal, missing text and generic controls. If the warning cannot be conveyed faithfully, exclude comprehension and choice from product conclusions. Report independently verified preservation, loss and recovery separately.
+- **Native warnings.** When a choice could discard work or cause another consequential change, trigger the real warning on a disposable copy before testing. Check the message and labeled choices through the same interface or relay the participant will use. Verify each choice's effect. Watch for automatic dismissal, missing text and generic controls. If the warning cannot be conveyed faithfully, exclude comprehension and choice from product conclusions.
 - **CLI or files.** Use a disposable directory with representative inputs and a public executable. Preserve realistic help, exit codes and output. If operating through a relay, pass commands as validated arguments for the authorized test tool. Never execute arbitrary participant text as shell code. Redirect real home, settings and outputs to disposable locations as needed. Compare artifacts and protected inputs before and after. Keep generated programs inert.
 - **Onboarding, documents or APIs.** Use the intended public documentation, demonstration data, sandbox or test endpoint. Ask for a decision, explanation or artifact. Independently verify correctness. Distinguish a proposed action from an executed action.
 - **Missing capability.** If an interface, credential or reset is unavailable, use a safe substitute where it can still answer the question. Label differences like a simulated clipboard, mocked delay, compressed time, fake payment or unavailable keyboard. Do not report interactions that were never exercised.
 - **Equipment failures.** Bound waits for remote actions and isolate sessions that could block each other. Probe any essential gesture on the configured device. When sessions share a host, check another session still responds. On a stall, preserve the last confirmed state and check which sessions were affected. Keep a result only for a predefined goal that can still be independently verified from unaffected evidence. Exclude later unconfirmed actions. If a fair attempt was prevented, mark it invalid. Use a fresh participant for any new first impression.
+
+## Compare the first views of native warnings
+
+For each measured attempt, record the state when the warning first appeared, before the participant responded. Do not wait for a save to finish or delay the choice to collect evidence.
+
+- **Participant view.** Record the exact message and labeled choices. Include the location and state of every visible save or sync indicator behind the warning, even when two disagree. Distinguish “none visible” from an unavailable view. A setup probe or later replay cannot establish what the participant first saw.
+- **Facilitator evidence.** Use independent evidence from that same moment to record whether relevant writes were in flight. Keep request traces with the facilitator. Never infer pending work from a status label or a later saved result. Mark missing evidence unknown. Avoid instrumentation that changes focus, timing or the warning itself.
+
+Before interpreting choices, compare the message, labeled options, indicators and write state within each planned pair. Name each mismatch as a confound for that comparison. If evidence is missing, say which part cannot be compared. Count the pair as matched only when all four observations are known and agree. A difference alone cannot explain a participant's decision.
+
+Keep each verified choice and independently check what was saved, lost or recovered, even for a confounded pair. If replays were requested, keep mismatched or uncertain attempts separate and explain the limitation without sharing request traces.
 
 ## Preserve a record
 

@@ -216,7 +216,8 @@ verification, native `AGENTS.md` discovery, fallback imports, nested scope,
 audit-versus-repair boundaries, repository-readiness uncertainty, read-only
 branch and repository audits, explicit cross-skill handoffs, README evidence and
 edit boundaries, rendered-view claims, table-of-contents and relative-link
-checks, documented-command safety, first-use participant isolation, fallback
+checks, documented-command safety, first-use participant isolation, comparisons
+of visible save indicators and pending writes at native warnings, fallback
 when recording changes focus, independent handoff verification, goal-interview
 edit boundaries and observable success checks, architecture-decision evidence
 and ADR-only scope, recorded-SHA deletion evidence, and commit, push, merge,
