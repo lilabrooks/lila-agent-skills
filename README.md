@@ -139,10 +139,12 @@ replacing it. Standalone copies in `~/.codex/skills/` can drift from this clone.
 The link follows your checkout, including uncommitted changes. If a skill
 is retired, check the link target before removing the obsolete link.
 
-If you installed a skill by copying it, save any local edits before upgrading.
-Copy the entire skill directory, including its scripts, assets and references.
-For example, `first-use-test` needs both the generator and its HTML template
-to build replays.
+If you installed a skill by copying it, back up your local edits before
+upgrading. Extract the source archive for your chosen [release](https://github.com/lilabrooks/lila-agent-skills/releases)
+into a fresh directory. Move the old copy aside and copy the complete
+`skills/<name>/` directory into its place. This keeps stale files and local
+caches out of the installation and includes bundled resources such as the
+`first-use-test` replay generator and HTML template.
 
 `agent-browser-research-triage` requires the separate
 [`agent-browser`](https://github.com/vercel-labs/agent-browser) CLI. The skill

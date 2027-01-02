@@ -11,6 +11,9 @@ async function check(page, dir) {
   const data = require("./fixtures/first_use_replay.json");
   const [single, pair] = data.sessions;
   const [start, click] = pair.after.steps;
+  // Both runs must be able to advance, with different last steps.
+  pair.before.steps.push({action: "Reviewer refreshed the queue", text: "Still empty"});
+  pair.after.steps.push({action: "Reviewer opened job 2", text: "Job 2 details"});
   const image = join(dir, "prior.png");
   await page.setViewportSize({width: 1200, height: 800});
   await page.setContent('<button style="position:absolute;left:1080px;top:715px">All</button>');
@@ -44,9 +47,22 @@ async function check(page, dir) {
   const after = page.getByRole("article", {name: "After"});
   assert.match(await page.locator("#note").innerText(), /cannot establish/);
   assert.ok((await page.locator("#limitations").innerText()).includes(pair.limitations));
+  async function checkSteps(left, right) {
+    assert.equal(await before.locator("pre").innerText(), pair.before.steps[left - 1].text);
+    assert.equal(await after.locator("pre").innerText(), pair.after.steps[right - 1].text);
+  }
   await after.getByRole("button", {name: "Next"}).click();
-  assert.equal(await before.locator("pre").innerText(), pair.before.steps[0].text);
-  assert.equal(await after.locator("pre").innerText(), click.text);
+  await checkSteps(1, 2);
+  await before.getByRole("button", {name: "Next"}).click();
+  await checkSteps(2, 2);
+  await after.getByRole("slider").press("End");
+  await checkSteps(2, 3);
+  await before.getByRole("button", {name: "Previous"}).click();
+  await checkSteps(1, 3);
+  await after.getByRole("button", {name: "Previous"}).click();
+  await checkSteps(1, 2);
+  await before.getByRole("slider").press("End");
+  await checkSteps(2, 2);
   await page.setViewportSize({width: 375, height: 700});
   await after.getByRole("button", {name: "Show target"}).click();
   await after.locator("img").evaluate(image => image.decode());
@@ -62,7 +78,7 @@ async function check(page, dir) {
   });
   await page.getByRole("button", {name: "Close"}).click();
   await after.getByRole("button", {name: "Show result"}).click();
-  assert.equal(await after.locator("pre").innerText(), click.text);
+  await checkSteps(2, 2);
   for (const [panel, run] of [[before, pair.before], [after, pair.after]]) {
     const label = await panel.locator(".revision").innerText();
     assert.ok(label.includes(run.revision) && label.includes(run.attempt));
