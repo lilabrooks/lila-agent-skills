@@ -65,7 +65,7 @@ def test_catalog_matches_readme_tasks_and_skill_packages() -> None:
     assert sorted(name for _, names in expected for name in names) == skill_names()
 
     html = SITE_INDEX.read_text(encoding="utf-8")
-    sections = re.split(r'<h3 class="task-heading">([^<]+)</h3>', html)
+    sections = re.split(r'<h3 class="task-heading" id="[^"]+">([^<]+)</h3>', html)
     actual = []
     for heading, section in zip(sections[1::2], sections[2::2], strict=True):
         names = []
@@ -82,6 +82,17 @@ def test_catalog_matches_readme_tasks_and_skill_packages() -> None:
         actual.append((heading, names))
     assert actual == expected
     assert html.count("/SKILL.md") == len(skill_names())
+
+
+def test_category_links_match_unique_task_headings() -> None:
+    html = SITE_INDEX.read_text(encoding="utf-8")
+    nav = re.search(r'<nav class="category-links"[^>]*>(.*?)</nav>', html, re.DOTALL)
+    assert nav
+    links = re.findall(r'<a href="#([^"]+)">([^<]+)</a>', nav[1])
+    headings = re.findall(r'<h3 class="task-heading" id="([^"]+)">([^<]+)</h3>', html)
+    assert links and links == headings
+    for target, _ in links:
+        assert html.count(f'id="{target}"') == 1
 
 
 def test_catalog_links_to_live_release_and_install_examples() -> None:

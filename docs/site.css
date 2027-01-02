@@ -8,7 +8,53 @@
   font-size: 0.78rem;
 }
 
+.category-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin: 10px 0 -10px;
+  font-weight: 500;
+}
+
+.category-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--compact-accent);
+  font-size: 1rem;
+  line-height: 1.35;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-decoration-thickness: 1px;
+}
+
+.category-links a:hover,
+.category-links a:focus-visible {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+@media (max-width: 740px) {
+  .category-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px;
+    margin: 12px 0 -14px;
+  }
+
+  .category-links a {
+    font-size: 0.9375rem;
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 389px) {
+  .category-links {
+    row-gap: 10px;
+  }
+}
+
 .task-heading {
+  scroll-margin-block-start: 24px;
   margin: 40px 0 16px;
   font-size: clamp(1.25rem, 2vw, 1.5rem);
   font-weight: 600;
